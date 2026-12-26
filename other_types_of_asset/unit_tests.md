@@ -95,7 +95,7 @@ if (payment.Amount != new AssetMoney(goldId, 4) ||
     throw new InvalidOperationException("Unexpected gold transfer");
 ```
 
-**Exercise** Change the amount sent to Alice and run the test again. The transaction can be valid while the assertion fails. What does the assertion check that the Bitcoin signatures don’t?
+> **Exercise** Change the amount sent to Alice and run the test again. The transaction can be valid while the assertion fails. What does the assertion check that the Bitcoin signatures don’t?
 
 You can find more examples in the [NBitcoin test suite](https://github.com/MetacoSA/NBitcoin/tree/master/NBitcoin.Tests).
 

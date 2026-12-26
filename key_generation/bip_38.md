@@ -4,11 +4,11 @@ We already looked at using BIP38 to encrypt a key, however this BIP is in realit
 
 The second part of the BIP, shows how you can delegate Key and Address creation to an untrusted peer. It will fix one of our concerns.
 
-**The idea is to generate a PassphraseCode to the key generator. With this PassphraseCode, they will be able to generate encrypted keys on your behalf, without knowing your password, nor any private key.**
+You give the generator a passphrase code. With that code, they can generate encrypted keys on your behalf without knowing your password or any private key.
 
 The **passphrase code** is a Base58Check-encoded intermediate value. Keep the passphrase itself private. We’ll use a public practice passphrase and simulate both sides here.
 
-So, as a user that wants to delegate key creation, first you will create the **PassphraseCode**.
+First, create a `BitcoinPassphraseCode`.
 
 ![Creating an intermediate code from the passphrase](../assets/PassphraseCode.png)
 
@@ -18,7 +18,7 @@ using NBitcoin;
 var passphraseCode = new BitcoinPassphraseCode("my secret", Network.Main, null);
 ```
 
-**You then give this passphraseCode to a third party key generator.**
+You then give this `passphraseCode` to a third party key generator.
 
 The third party will then generate new encrypted keys for you.
 
@@ -28,7 +28,7 @@ The third party will then generate new encrypted keys for you.
 EncryptedKeyResult encryptedKeyResult = passphraseCode.GenerateEncryptedSecret();
 ```
 
-This **EncryptedKeyResult** has lots of information:
+This `EncryptedKeyResult` has lots of information:
 
 ![The encrypted key, generated address and confirmation code](../assets/EncryptedKeyResult.png)
 
@@ -36,16 +36,16 @@ First: the **generated bitcoin address**,
 ```cs
 var generatedAddress = encryptedKeyResult.GeneratedAddress; // 14KZsAVLwafhttaykXxCZt95HqadPXuz73
 ```
-then the **EncryptedKey** itself (as we have seen in the previous, **Key Encryption** lesson),
+then the `EncryptedKey` itself (as we have seen in the previous, **Key Encryption** lesson),
 ```cs
 var encryptedKey = encryptedKeyResult.EncryptedKey; // 6PnWtBokjVKMjuSQit1h1Ph6rLMSFz2n4u3bjPJH1JMcp1WHqVSfr5ebNS
 ```
-and, last but not least, the **ConfirmationCode**, so that the third party can prove that the generated key and address correspond to your password.
+and, last but not least, the `ConfirmationCode`, so that the third party can prove that the generated key and address correspond to your password.
 ```cs
 var confirmationCode = encryptedKeyResult.ConfirmationCode; // cfrm38VUcrdt2zf1dCgf4e8gPNJJxnhJSdxYg6STRAEs7QuAuLJmT5W7uNqj88hzh9bBnU9GFkN
 ```
 
-As the owner, once you receive this information, you need to check that the key generator did not cheat by using **ConfirmationCode.Check()**, then get your private key with your password:
+As the owner, once you receive this information, you need to check that the key generator did not cheat by using `confirmationCode.Check()`, then get your private key with your password:
 
 ```cs
 Console.WriteLine(confirmationCode.Check("my secret", generatedAddress)); // True

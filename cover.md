@@ -4,13 +4,16 @@
 
 ![Bitcoin](assets/bitcoin.png)
 
-**Nicolas Dorier** · Creator of NBitcoin, the .NET Bitcoin framework
+Authored by **Nicolas Dorier**\
+Creator of NBitcoin, the .NET Bitcoin framework
 
-**Bill Strait** · Founder of Billd Labs
+Co-authored with **Bill Strait**\
+Founder of Billd Labs
 
-**[nopara73](https://adamficsor.com/)** · Creator of Wasabi Wallet
+And **[nopara73](https://adamficsor.com/)**\
+Creator of Wasabi Wallet
 
-Examples revised for .NET 10 and NBitcoin 10.0.26.
+*Let's not talk Bitcoin, let's do Bitcoin!*
 
 <!-- navigation -->
 

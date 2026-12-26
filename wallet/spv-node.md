@@ -55,7 +55,7 @@ Early lightweight wallets sent [Bloom filters](https://bips.dev/37/) to peers to
 
 [Compact block filters](https://bips.dev/157/) reverse the direction. The wallet downloads a [filter for each block](https://bips.dev/158/), checks it locally and fetches blocks that might contain a payment. A peer can still learn from those block requests. [Neutrino](https://github.com/lightninglabs/neutrino) is an implementation of this approach.
 
-**Exercise** Request a proof for A instead of C, but keep checking for C. Which of the three results changes?
+> **Exercise** Request a proof for A instead of C, but keep checking for C. Which of the three results changes?
 
 <!-- navigation -->
 

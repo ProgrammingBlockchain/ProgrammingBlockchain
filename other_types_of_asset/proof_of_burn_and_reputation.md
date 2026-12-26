@@ -1,8 +1,12 @@
 ## Proof of burn and reputation
 
-Imagine a village with two merchants. One has run a bakery on the square for twenty years. The other arrived this morning with a cart full of suspiciously cheap bread. Which one would you trust with a large advance order?
+Imagine yourself in the Middle Ages. You live in a small village with several local merchants. One day a traveling merchant comes to your village and offers to sell you bread at an unbelievably low price compared to the local baker’s.
 
-The baker has a reputation to lose. In a peer-to-peer market where a seller can make a new identity in minutes, how might a seller show that walking away from an identity would be expensive?
+The baker invested in a nice store on the square. Unhappy customers can easily ruin her. The traveling merchant can pack up his cart tonight and start all over again tomorrow in the next village.
+
+On the internet, where creating an identity is so cheap, all merchants are potentially like our traveling merchant from the Middle Ages.
+
+So how can a buyer trust the traveling merchant? One idea was to check how much he’d invested in his reputation.
 
 One [proposal for online markets](https://gist.github.com/dionyziz/e3b296861175e0ebea4b) was **proof of burn**. The seller would deliberately make coins unspendable and associate the transaction with a trading identity.
 

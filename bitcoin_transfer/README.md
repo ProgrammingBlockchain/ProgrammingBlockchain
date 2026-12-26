@@ -1,6 +1,8 @@
 # Bitcoin transfer
 
-What exactly do you sign when you pay someone? We’ll start with an address, turn it into a payment script and see how a transaction spends an earlier output. By the end of this chapter you’ll have signed a transaction by hand and checked the result with NBitcoin.
+In Bitcoin, everything is designed to make sure that the transactions go through. In this chapter we’re going to introduce the basic concepts of Bitcoin by guiding you through the creation of a simple bitcoin transaction “by hand”.
+
+Later we’ll show you a higher-level framework for building transactions. For now, when you hit **Send** in your wallet, what exactly do you sign?
 
 Use the [console project](../introduction/project_setup.md) throughout this chapter. All the examples run offline once you’ve installed the package.
 

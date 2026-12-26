@@ -67,6 +67,8 @@ Suppose you’re the CEO. Accounting and Marketing each need a branch of the wal
 
 ![Accounting and Marketing have separate branches](../assets/CeoMarketingAccounting.png)
 
+Remember how [nopara73 fixed a bunch of typos and left just as many](../second_communitry_edition.md)? Look at the numbers under Marketing and Accounting. We gave them both `0`. Let’s give Accounting its own branch, `1'`, before we send out any invoices.
+
 Use a **hardened** step at the department boundary. A hardened step requires the parent’s extended private key. In a path, an apostrophe marks that step. Keep the private hierarchy offline and share only the department’s extended public key with its invoicing server.
 
 ```cs
@@ -79,7 +81,7 @@ Console.WriteLine(order.PubKey == paymentKey.PrivateKey.PubKey); // True
 
 In this toy scheme, `1'` means Accounting, `5` is a customer and `50` is a payment. The two steps below Accounting are ordinary, non-hardened steps, so the invoicing server can derive them. See [BIP 44](https://bips.dev/44/) for a standard way of organizing wallet accounts.
 
-**Exercise** Generate an address for payment 51 on both sides. What information does the server need to keep so it doesn’t issue the same address twice?
+> **Exercise** Generate an address for payment 51 on both sides. What information does the server need to keep so it doesn’t issue the same address twice?
 
 <!-- navigation -->
 

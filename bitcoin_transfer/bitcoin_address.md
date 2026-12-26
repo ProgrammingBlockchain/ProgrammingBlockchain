@@ -55,7 +55,9 @@ Console.WriteLine(publicKeyHash.GetAddress(Network.TestNet) == testNetAddress); 
 
 Notice the difference between the two `GetAddress` calls. With a public key we choose the address type. With a `KeyId` we’ve already chosen P2PKH, so we only supply the network.
 
-**Exercise** Change `Legacy` to `Segwit` in the first pair of calls. What happens to the prefixes and to the two comparisons?
+> **Tip** Practicing Bitcoin Programming on MainNet makes mistakes more memorable.
+
+> **Exercise** Change `Legacy` to `Segwit` in the first pair of calls. What happens to the prefixes and to the two comparisons?
 
 <!-- navigation -->
 

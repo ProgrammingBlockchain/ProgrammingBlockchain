@@ -1,8 +1,12 @@
 ## Proof of ownership as an authentication method
 
-Suppose someone says, “That’s my address.” How could you check their claim without asking them to move any coins?
+Suppose I send you a message saying “I am Satoshi Nakamoto.” I’ve even signed it with a Bitcoin private key.
 
-Ask them to sign a message you choose. A signature is evidence that someone can satisfy the signing conditions for the address. You’ll still need a reason to connect that signer to a particular person.
+Impressed?
+
+You shouldn’t be. You can do it too.
+
+What if I tell you, “That’s my address”? You can ask me to sign a message of *your* choosing and check it against that particular address. We won’t need to move a single coin.
 
 ### Try it with a fresh key
 
@@ -25,11 +29,15 @@ Console.WriteLine(address.VerifyBIP322(challenge, proof)); // True
 Console.WriteLine(address.VerifyBIP322(challenge + "!", proof)); // False
 ```
 
+Try replacing the challenge with `"I am Satoshi Nakamoto."` before you sign it. The first check still returns `True`. Was that so hard? All you’ve demonstrated is that you can sign for the address you just made.
+
 Even one extra character matters. For a login, the verifier would tie the challenge to the service and the session, expire it promptly and accept it only once. A fixed message could be copied and replayed.
 
 ### Did Nicolas sign the book’s message?
 
-The original edition included a signature for the [book funding address](../introduction/crowdfunding_this_book.md). It uses the older Bitcoin signed-message format, which NBitcoin can also verify. Try it with the original text.
+> **Exercise** Verify that Nicolas sensei is not lying!
+
+Remember the [address we gave you for buying us pizza](../introduction/crowdfunding_this_book.md)? Here’s a real signature from Nicolas for that address. He used the older Bitcoin signed-message format. NBitcoin can verify that too.
 
 ```cs
 var book = BitcoinAddress.Create("1KF8kUVHK42XzgcmJF4Lxz4wcL5WDL97PB", Network.Main);
@@ -38,7 +46,13 @@ var signature = "H1jiXPzun3rXi0N9v9R5fAWrfEae9WPmlL5DJBj1eTStSvpKdRR8Io6/uT9tGH/
 Console.WriteLine(book.VerifyBIP322(message, signature)); // True
 ```
 
-**Exercise** Change the capitalization of one word and run the check again. What does the original signature tell you about who controls that address *today*?
+Now change the capitalization of one word and run the check again. What does the original signature tell you about who controls that address *today*?
+
+### Sidenote
+
+Do you know how PGP works? Pretty similar, right?
+
+Maybe this can be the foundation of a more user-friendly PGP alternative. Please build it on top of NBitcoin :-)
 
 <!-- navigation -->
 

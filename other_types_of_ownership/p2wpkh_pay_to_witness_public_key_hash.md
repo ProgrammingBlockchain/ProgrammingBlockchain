@@ -50,7 +50,7 @@ Console.WriteLine(payment.Inputs[0].WitScript);
 Console.WriteLine(payment.GetHash() == payment.GetWitHash()); // False
 ```
 
-**Exercise** Change the funding output from `key.PubKey.WitHash` to `key.PubKey.Hash`. Which parts of the spending input change?
+> **Exercise** Change the funding output from `key.PubKey.WitHash` to `key.PubKey.Hash`. Which parts of the spending input change?
 
 <!-- navigation -->
 

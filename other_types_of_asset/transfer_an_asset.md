@@ -40,7 +40,11 @@ Console.WriteLine(tx);
 
 Look at the position of the `OP_RETURN` marker. Open Assets interprets colored outputs **before** the marker as issuances and those **after** it as transfers.
 
-**Exercise** Send four units instead of ten. Find the extra output that returns the remaining six to Nicolas.
+Here’s the receipt from the time we actually did it. Can you find the ten coins in Coinprism? How much did we pay the miner in 2015?
+
+![Coinprism shows ten colored coins changing hands and a fee of 0.0001 BTC](../assets/Coinprism2.png)
+
+> **Exercise** Send four units instead of ten. Find the extra output that returns the remaining six to Nicolas.
 
 <!-- navigation -->
 

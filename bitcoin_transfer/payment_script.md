@@ -1,6 +1,6 @@
 ## ScriptPubKey
 
-Look inside a transaction and you won’t find the address you typed into your wallet. You’ll find a short program called the **scriptPubKey**. It sets the conditions for spending that output.
+Look inside a transaction and you won’t find the address you typed into your wallet. You’ll find a short program called the `scriptPubKey`. It sets the conditions for spending that output.
 
 ![A transaction output contains a locking script](../assets/ScriptPubKey.png)
 

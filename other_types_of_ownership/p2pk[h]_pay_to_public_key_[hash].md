@@ -49,10 +49,8 @@ OP_DUP OP_HASH160 <20-byte public key hash> OP_EQUALVERIFY OP_CHECKSIG
 
 To spend the first output, the owner supplies a signature. To spend the second, the owner supplies both a signature and the public key that matches the hash.
 
-### Exercise
-
-([nopara73](https://adamficsor.com/)) While reading this chapter I found the abbreviations (P2PK, P2PKH, P2W, etc.) very confusing.
-My trick was to force myself to pronounce the terms fully every time I encountered them during the following lessons. Suddenly everything made much more sense. I recommend you to do the same.
+> **Exercise** ([nopara73](https://adamficsor.com/)) While reading this chapter I found the abbreviations (P2PK, P2PKH, P2W, etc.) very confusing.
+> My trick was to force myself to pronounce the terms fully every time I encountered them during the following lessons. Suddenly everything made much more sense. I recommend you to do the same.
 
 <!-- navigation -->
 

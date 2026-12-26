@@ -6,7 +6,7 @@ When spending that output, the `scriptSig` contains just a push of the witness p
 
 ### P2SH(P2WPKH)
 
-Here’s how to wrap a pay-to-witness-public-key-hash script.
+Let’s take the example of P2WPKH over P2SH, also known by the sweet name of **P2SH(P2WPKH)**.
 
 ```cs
 using NBitcoin;
@@ -16,6 +16,10 @@ var witnessProgram = key.PubKey.WitHash.ScriptPubKey;
 Console.WriteLine(witnessProgram);
 Console.WriteLine(witnessProgram.Hash.ScriptPubKey);
 ```
+
+Put the last two steps on one line and you get `key.PubKey.WitHash.ScriptPubKey.Hash.ScriptPubKey`.
+
+> **Note** That’s quite an awesome line of code.
 
 We can also get the wrapped address directly. Check that it gives us the same output script.
 

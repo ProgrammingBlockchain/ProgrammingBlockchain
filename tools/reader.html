@@ -1,26 +1,123 @@
+<div class="reader-bar" hidden>
+  <strong>Contents</strong>
+  <button id="menu" aria-label="Contents" aria-controls="TOC" aria-expanded="false">
+    <svg aria-hidden="true" viewBox="0 0 24 24">
+      <path d="M3 6h18M3 12h18M3 18h18"/>
+      <path d="M5 5l14 14M5 19L19 5"/>
+    </svg>
+    <span>Contents</span>
+  </button>
+  <button id="theme" role="switch" aria-label="Dark mode">
+    <svg aria-hidden="true" viewBox="0 0 24 24">
+      <path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/>
+      <g><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
+    </svg>
+  </button>
+</div>
+<template id="copy">
+  <button class="copy" aria-label="Copy code" title="Copy code">
+    <svg aria-hidden="true" viewBox="0 0 24 24">
+      <rect x="8" y="8" width="12" height="13" rx="2"/>
+      <path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/>
+    </svg>
+  </button>
+</template>
+<div id="notice" role="status"></div>
 <script>
-  // The book and links also work with scripting disabled.
-  const toc = document.querySelector('#TOC');
-  const mobile = matchMedia('(max-width: 63.99rem)');
-  const button = document.createElement('button');
-  button.textContent = 'Contents';
-  button.setAttribute('aria-controls', 'TOC');
-  document.body.prepend(button);
+  const root = document.documentElement;
+  const toc = document.getElementById('TOC');
+  const menu = document.getElementById('menu');
+  const bar = document.querySelector('.reader-bar');
+  const theme = document.getElementById('theme');
+  const small = matchMedia('(max-width: 63.99rem)');
+
+  // Without scripts, the contents remain a regular list before the book.
+  document.body.prepend(bar);
   document.getElementById('foreword').before(toc);
+  document.getElementById('toc-cover').textContent = 'Cover and authors';
+  bar.hidden = false;
+
+  function setTheme(dark) {
+    root.classList.toggle('dark', dark);
+    theme.setAttribute('aria-checked', String(dark));
+    theme.title = dark ? 'Light mode' : 'Dark mode';
+  }
+  let preference;
+  // Some browsers disable storage for local files.
+  try { preference = localStorage.getItem('book-theme'); } catch {}
+  setTheme(preference ? preference === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
+  theme.onclick = () => {
+    setTheme(!root.classList.contains('dark'));
+    try { localStorage.setItem('book-theme', root.classList.contains('dark') ? 'dark' : 'light'); } catch {}
+  };
+
+  const links = Array.from(toc.querySelectorAll('a'));
+  const sections = links.map(link => document.getElementById(link.hash.slice(1)));
+  let current;
+
+  function revealCurrent() {
+    if (!toc.clientHeight) return;
+    const top = current.offsetTop - toc.scrollTop;
+    if (top < 0 || top + current.offsetHeight > toc.clientHeight) {
+      toc.scrollTop = current.offsetTop - toc.clientHeight / 3;
+    }
+  }
+
+  function updatePosition() {
+    const distance = root.scrollHeight - innerHeight;
+    bar.style.setProperty('--progress', Math.min(1, scrollY / Math.max(1, distance)));
+    let index = 0;
+    while (index + 1 < sections.length && sections[index + 1].getBoundingClientRect().top <= bar.offsetHeight + 40) {
+      index++;
+    }
+    if (scrollY >= distance - 1) index = links.length - 1;
+    if (current === links[index]) return;
+    current?.removeAttribute('aria-current');
+    current = links[index];
+    current.setAttribute('aria-current', 'location');
+    menu.querySelector('span').textContent = index ? current.textContent : 'Contents';
+    revealCurrent();
+  }
+  addEventListener('scroll', updatePosition, { passive: true });
+  addEventListener('resize', updatePosition);
+  addEventListener('load', updatePosition);
+  updatePosition();
 
   function expand(open) {
-    button.setAttribute('aria-expanded', String(open));
+    menu.setAttribute('aria-expanded', String(open));
+    menu.querySelector('span').textContent = open || current === links[0] ? 'Contents' : current.textContent;
     toc.classList.toggle('expanded', open);
+    document.querySelectorAll('body > section').forEach(section => section.inert = open);
+    if (open) revealCurrent();
   }
-  expand(false);
-  button.onclick = () => expand(!toc.classList.contains('expanded'));
+  menu.onclick = () => expand(!toc.classList.contains('expanded'));
+  small.onchange = () => expand(false);
   toc.addEventListener('click', event => {
-    if (event.target.closest('a')) expand(false);
+    if (small.matches && event.target.closest('a')) expand(false);
   });
   document.addEventListener('keydown', event => {
-    if (mobile.matches && event.key === 'Escape' && toc.classList.contains('expanded')) {
+    if (event.key === 'Escape' && toc.classList.contains('expanded')) {
       expand(false);
-      button.focus();
+      menu.focus();
     }
   });
+
+  const notice = document.getElementById('notice');
+  let timeout;
+  for (const block of document.querySelectorAll('div.sourceCode')) {
+    const button = document.getElementById('copy').content.firstElementChild.cloneNode(true);
+    block.append(button);
+    button.onclick = async () => {
+      const code = block.querySelector('code');
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        notice.textContent = 'Copied';
+      } catch {
+        getSelection().selectAllChildren(code);
+        notice.textContent = 'Code selected. Copy it from your browser menu.';
+      }
+      clearTimeout(timeout);
+      timeout = setTimeout(() => notice.textContent = '', 2500);
+    };
+  }
 </script>

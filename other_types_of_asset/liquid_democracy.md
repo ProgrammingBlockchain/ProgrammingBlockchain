@@ -10,7 +10,9 @@ The founder (let’s call him Boss) issues Power Coins. In our diagrams they’r
 
 ![Power Coins represent voting power](../assets/PowerCoin.png)
 
-In the original example, Alice bought two Power Coins. She kept one and transferred the other to Satoshi.
+Let’s say three people are interested, Satoshi, Alice and Bob. (Yes, them again.)
+
+Alice buys two Power Coins. She keeps one and transfers the other to Satoshi.
 
 ![Alice receives two Power Coins](../assets/Power2Alice.png)
 
@@ -97,7 +99,7 @@ A voter needs to know the proposal, the deadline and which destination means yes
 
 That leaves other questions. How do voters verify the original allocation? What if the same ballot moves again after it reaches a counting address? Could someone identify Alice by following her past votes? A public history makes some questions easier to check and some kinds of privacy harder to keep.
 
-**Exercise** Look up Satoshi’s ballot in `ballots` and have him vote no. Which transactions would you need to inspect to count both votes?
+> **Exercise** Look up Satoshi’s ballot in `ballots` and have him vote no. Which transactions would you need to inspect to count both votes?
 
 <!-- navigation -->
 

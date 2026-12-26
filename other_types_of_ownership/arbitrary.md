@@ -1,8 +1,12 @@
 ## Custom scripts
 
-Who gets to spend a coin? A script can offer more than one answer. Let’s make a toy redeem script with two branches. One asks for the answer to a puzzle, the other for a signature.
+With Bitcoin’s script language you can create your own definition of what “ownership” means.
 
-We’ll use a birthday as the answer, just like the original example. It’s easy to guess and the answer becomes public when someone spends the coin. Keep this experiment offline.
+For example, I can give money to whoever knows my date of birth.
+
+I’d also like to be able to spend it myself in case I forget my birthday. Let’s give the redeem script two branches. One accepts a date written as `dd/mm/yyyy`, the other a signature.
+
+Use a made-up date and practice coins. A birthday is easy to guess, and the answer becomes public when someone spends the coin that way.
 
 ```cs
 using NBitcoin;
@@ -58,7 +62,7 @@ spending.Inputs[0].ScriptSig = proof + OpcodeType.OP_0 + redeemBytes;
 Console.WriteLine(input.VerifyScript(coin, out _)); // True
 ```
 
-**Exercise** Change the answer you push in the first branch while leaving the hash in the redeem script alone. Does the second branch still work?
+> **Exercise** Change the answer you push in the first branch while leaving the hash in the redeem script alone. Does the second branch still work?
 
 <!-- navigation -->
 

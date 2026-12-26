@@ -79,7 +79,19 @@ Console.WriteLine(builder.Verify(payment)); // True
 
 ### What if they both sign at once?
 
-Suppose Bob signs the original request while Alice is still working on hers. We now have two copies with one signature each. `Combine` brings them together before we finalize.
+Suppose Bob signs the original request while Alice is still working on hers.
+
+![Bob adds his signature to the unsigned payment using his own key](../assets/bobSigned.png)
+
+In the meantime, Alice has done exactly the same thing.
+
+![Alice adds her signature to her own copy of the payment](../assets/aliceSigned.png)
+
+And now? We have two copies of the same transaction. Neither one can spend the coin!
+
+![The two partial signatures come together in the fully signed transaction](../assets/fullySigned.png)
+
+`Combine` brings the signatures together before we finalize.
 
 ```cs
 var bobOnly = PSBT.Parse(request, network).SignWithKeys(bob);
@@ -91,7 +103,13 @@ Console.WriteLine(builder.Verify(parallelPayment)); // True
 
 The PSBT is what the signers exchange. The extracted transaction is what a wallet would send to a node. These examples stay offline because our funding input is fictional.
 
-**Exercise** Have Satoshi sign instead of Bob. Then try combining two copies of Alice’s reply. How many distinct signatures do you get?
+> **Exercise** Have Satoshi sign instead of Bob. Then try combining two copies of Alice’s reply. How many distinct signatures do you get?
+
+How can you expect a user who has no clue about Bitcoin to pay to a complicated multisig script containing Alice’s, Bob’s and Satoshi’s public keys?
+
+Don’t you think it would be cool if we could represent such a `scriptPubKey` as easily and concisely as a regular Bitcoin address?
+
+[We can.](p2sh_pay_to_script_hash.md)
 
 <!-- navigation -->
 

@@ -88,13 +88,17 @@ For an ordinary transaction, add up the values of the previous outputs it spends
 
 Take the original [transaction from the book](https://mempool.space/tx/f13dc48fb035bbf0a6e989a26b3ecb57b84f85e0836e777d6edf60d87a4a2d94). Its nine inputs spent 13.19703492 BTC in total. Its one output paid 13.19683492 BTC.
 
+Here’s how that transaction looked in QBitNinja. All that blue for a transaction with just one output!
+
+![The original QBitNinja reply with the raw transaction selected in blue](../assets/RawTx.png)
+
 ```cs
 var spent = Money.Coins(13.19703492m);
 var paid = Money.Coins(13.19683492m);
 Console.WriteLine((spent - paid).Satoshi); // 20000
 ```
 
-**Exercise** Suppose the transaction paid a second output of 15,000 satoshis without changing anything else. How much would the miner collect from it? In [Spend your coin](spend_your_coin.md) we’ll have NBitcoin calculate the fee from the actual outputs.
+> **Exercise** Suppose the transaction paid a second output of 15,000 satoshis without changing anything else. How much would the miner collect from it? In [Spend your coin](spend_your_coin.md) we’ll have NBitcoin calculate the fee from the actual outputs.
 
 <!-- navigation -->
 

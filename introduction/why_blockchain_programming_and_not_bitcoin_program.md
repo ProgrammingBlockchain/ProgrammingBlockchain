@@ -1,4 +1,4 @@
-## Why blockchain programming?
+## Why Blockchain Programming and not Bitcoin Programming?
 
 The Blockchain is to Bitcoin as gold is to jewelry.
 

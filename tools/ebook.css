@@ -1,10 +1,34 @@
-body { line-height: 1.5; margin: 5%; }
-h1, h2, h3 { font-family: sans-serif; line-height: 1.25; break-after: avoid; }
-h1 { border-top: .15em solid #a6660d; padding-top: .5em; }
-img[alt="Bitcoin"] { width: 35%; }
+/* Keep type size, body color and background under the reader's control. */
+body { line-height: 1.55; margin: 5%; overflow-wrap: break-word; }
+h1, h2, h3, h4 { line-height: 1.2; break-after: avoid; page-break-after: avoid; }
+h1 { font-size: 2em; letter-spacing: -.025em; }
+h2 { margin-top: 1.75em; font-size: 1.48em; }
+h3 { margin-top: 1.5em; font-size: 1.17em; }
+p { margin: 1em 0; }
+#cover { text-align: center; }
+#cover h1 { margin: .5em auto; font-weight: normal; }
+#cover img:only-child { width: 32%; max-width: 9em; margin: 1.3em auto; }
+#cover p { font-size: .93em; }
+#cover h1 + p, #cover p:last-child { font-size: 1.1em; }
+#toc ol { padding-left: 0; margin: 0; list-style: none; }
+#toc > ol > li { font: bold 1em/1.4 sans-serif; margin: .95em 0; }
+#toc li ol { padding-left: 1em; font-size: .92em; font-weight: normal; }
+#toc a { display: block; padding: .23em 0; color: inherit; text-decoration: none; }
 img { max-width: 100%; height: auto; }
-p > img:only-child { display: block; margin: 1em auto; }
-pre, pre.sourceCode, pre > code.sourceCode > span { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
-code { font-size: .85em; }
-blockquote { margin: 1em 0; border-left: .2em solid #d7b471; padding-left: 1em; }
-td, th { border-bottom: 1px solid #aaa; padding: .25em; text-align: left; vertical-align: top; }
+p > img:only-child { display: block; margin: 1.5em auto; }
+blockquote { margin: 1.4em 0; border-left: .2em solid #ca983c; padding-left: 1em; }
+blockquote strong:first-child { font-style: italic; margin-right: .35em; }
+table { border-collapse: collapse; width: 100%; font-size: .88em; }
+td, th { border-bottom: 1px solid #adbcc8; padding: .32em; text-align: left; vertical-align: top; }
+code { font: .93em/1.5 Consolas, "Liberation Mono", monospace; }
+pre { padding: .7em; border: 1px solid #adbcc8; border-radius: .3em; text-align: left; }
+pre, pre.sourceCode, pre > code.sourceCode {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  hyphens: none;
+}
+pre > code.sourceCode > span { display: inline; padding: 0; text-indent: 0; }
+code span[class] { color: inherit; }
+code span.kw, code span.dt, code span.fu { font-weight: bold; }
+code span.co { font-style: italic; }

@@ -80,7 +80,7 @@ Now verify the signatures against the example coins. We invented the funding tra
 Console.WriteLine(builder.Verify(tx)); // True
 ```  
 
-The nice thing about this model is that it works the same way for **P2SH, P2WSH, P2SH(P2WSH)**, and **P2SH(P2WPKH)** except you need to create **ScriptCoin**.
+The nice thing about this model is that it works the same way for **P2SH, P2WSH, P2SH(P2WSH)**, and **P2SH(P2WPKH)** except you need to create `ScriptCoin`.
 
 ![Combining a coin with the redeem script to form a ScriptCoin](../assets/ScriptCoinFromCoin.png)
 
@@ -106,7 +106,9 @@ tx = builder
 Console.WriteLine(builder.Verify(tx)); // True
 ```
 
-Earlier editions also used `StealthCoin` here. That API is absent from the NBitcoin version used in this book. The [Dark Wallet case study](../key_generation/stealth_address.md) explains how it worked.
+Earlier editions also used `StealthCoin` here. That API is absent from the NBitcoin version used in this book. Remember the scan key from the [Dark Wallet case study](../key_generation/stealth_address.md)? Here it is again in the original drawing.
+
+![The original StealthCoin used the transaction, the scan key and the stealth address](../assets/StealthCoin.png)
 
 <!-- navigation -->
 

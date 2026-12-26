@@ -34,7 +34,7 @@ Console.WriteLine(parsed.ScriptPubKey.GetDestinationPublicKeys().Length); // 0
 
 The address gives us the **hash** of the public key. The full public key only appears in the usual P2PKH spend when the owner supplies it alongside the signature. This is why you can give out an address while keeping the WIF secret.
 
-**Exercise** Make a second `Key` and compare its public key hash with the destination above. Which key could you use to spend an output paying to `address`? We’ll try this with practice coins in [Spend your coin](spend_your_coin.md).
+> **Exercise** Make a second `Key` and compare its public key hash with the destination above. Which key could you use to spend an output paying to `address`? We’ll try this with practice coins in [Spend your coin](spend_your_coin.md).
 
 <!-- navigation -->
 
