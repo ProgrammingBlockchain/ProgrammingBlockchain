@@ -1,12 +1,19 @@
+# Programming the Blockchain in C\#
 
-![](assets/bitcoin.png)
+*Community Edition*
 
-# Programming The Blockchain in C**\#**
-_Authored by Nicolas Dorier  
-Creator of NBitcoin, The .NET Bitcoin Framework_
+![Bitcoin](assets/bitcoin.png)
 
-_Co-authored with Bill Strait  
-Founder of Billd Labs_
+**Nicolas Dorier** · Creator of NBitcoin, the .NET Bitcoin framework
 
-_And [nopara73](https://adamficsor.com/)  
-Just a geek_
+**Bill Strait** · Founder of Billd Labs
+
+**[nopara73](https://adamficsor.com/)** · Just a geek
+
+Examples revised for .NET 10 and NBitcoin 10.0.26.
+
+<!-- navigation -->
+
+---
+
+[← Home](README.md) · [Contents](SUMMARY.md) · [Next →](foreword.md)

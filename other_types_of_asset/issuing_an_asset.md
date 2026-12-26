@@ -1,160 +1,71 @@
-## Issuing an Asset {#issuing-an-asset}
+## Issuing an asset
 
-### Objective {#objective}
+Let’s bring back the book’s imaginary currency, **BlockchainProgramming coins**. In the original experiment a reader earned a coin for supporting the book and a bonus for saying something nice. We’ll issue ten to Nicolas in a local test.
 
-For the purpose of this exercise, I will emit **BlockchainProgramming coins**.  
+### The issuance coin
 
-You get **one of these BlockchainProgramming coins** for every **0.004 bitcoin** you send me.  
-**One more**  if you add some kind words.  
-Furthermore this is a great opportunity to make it to the [Hall of The Makers](http://n.bitcoin.ninja/). 
+In [Open Assets](https://github.com/OpenAssets/open-assets-protocol/blob/master/specification.mediawiki), the script of the first previous output being spent determines the asset ID for an issuance. That’s how we tie the asset to a particular issuer.
 
-Let’s see how I would code such feature.
-
-### Issuance Coin {#issuance-coin}
-
-In Open Asset, the Asset ID is derived from the issuer's **ScriptPubKey**.  
-If you want to issue a Colored Coin, you need to prove ownership of such **ScriptPubKey**. And the only way to do that on the Blockchain is by spending a coin belonging to such **ScriptPubKey**.
-
-The coin that you will choose to spend for issuing colored coins is called “**Issuance Coin**” in **NBitcoin**.  
-I want to emit an Asset from the book bitcoin address: [1KF8kUVHK42XzgcmJF4Lxz4wcL5WDL97PB](https://www.smartbit.com.au/address/1KF8kUVHK42XzgcmJF4Lxz4wcL5WDL97PB).
-
-Take a look at my balance, I decided to use the following coin for issuing assets.  
-
-```json
-{
-          "transactionId": "eb49a599c749c82d824caf9dd69c4e359261d49bbb0b9d6dc18c59bc9214e43b",
-          "index": 0,
-          "value": 2000000,
-          "scriptPubKey": "76a914c81e8e7b7ffca043b088a992795b15887c96159288ac",
-          "redeemScript": null
-} 
-```  
-
-Here is how to create my issuance coin:  
+Make a practice output controlled by the book’s key. Wrap the coin in an `IssuanceCoin` to tell the builder what we intend to do.
 
 ```cs
-var coin = new Coin(
-    fromTxHash: new uint256("eb49a599c749c82d824caf9dd69c4e359261d49bbb0b9d6dc18c59bc9214e43b"),
-    fromOutputIndex: 0,
-    amount: Money.Satoshis(2000000),
-    scriptPubKey: new Script(Encoders.Hex.DecodeData("76a914c81e8e7b7ffca043b088a992795b15887c96159288ac")));
+using NBitcoin;
+using NBitcoin.OpenAsset;
 
-var issuance = new IssuanceCoin(coin);
-```  
+var network = Network.RegTest;
+var bookKey = new Key();
+var book = bookKey.GetAddress(ScriptPubKeyType.Legacy, network);
+var funding = network.CreateTransaction();
+funding.Outputs.Add(Money.Satoshis(2_000_000), book.ScriptPubKey);
 
-Now I need to build transaction and sign the transaction with the help of the **TransactionBuilder**.  
-
-```cs
-var nico = BitcoinAddress.Create("15sYbVpRh6dyWycZMwPdxJWD4xbfxReeHe", Network.Main);
-var bookKey = new BitcoinSecret("???????", Network.Main);
-var builder = Network.Main.CreateTransactionBuilder();
-            
-var tx = builder
-    .AddKeys(bookKey)
-    .AddCoins(issuance)
-    .IssueAsset(nico, new AssetMoney(issuance.AssetId, quantity: 10))
-    .SendFees(Money.Coins(0.0001m))
-    .SetChange(bookKey.GetAddress(ScriptPubKeyType.Legacy))
-    .BuildTransaction(true);
-
-Console.WriteLine(tx);
-```  
-
-```json
-{
-  …
-  "out": [
-    {
-      "value": "0.00000600",
-      "scriptPubKey": "OP_DUP OP_HASH160 356facdac5f5bcae995d13e667bb5864fd1e7d59 OP_EQUALVERIFY OP_CHECKSIG"
-    },
-    {
-      "value": "0.01989400",
-      "scriptPubKey": "OP_DUP OP_HASH160 c81e8e7b7ffca043b088a992795b15887c961592 OP_EQUALVERIFY OP_CHECKSIG"
-    },
-    {
-      "value": "0.00000000",
-      "scriptPubKey": "OP_RETURN 4f410100010a00"
-    }
-  ]
-}
-```  
-
-You can see it includes an OP_RETURN output. In fact, this is the location where information about colored coins are stuffed.
-
-Here is the format of the data in the OP_RETURN.  
-
-![](../assets/ColorMaker.png)  
-
-In our case, Quantities have only 10, which is the number of Asset I issued to ```nico```. Metadata is arbitrary data. We will see that we can put an url that points to an “Asset Definition”.  
-An **Asset Definition** is a document that describes what the Asset is. It is optional, we are not using it in our case. (We’ll come back later on it in the Ricardian Contract part.)  
-
-For more information check out the [Open Asset Specification](https://github.com/OpenAssets/open-assets-protocol/blob/master/specification.mediawiki).
-
-After transaction verifications it is ready to be sent to the network.  
-
-```cs
-Console.WriteLine(builder.Verify(tx)); 
-```  
-
-### With QBitNinja
-```cs
-var client = new QBitNinjaClient(Network.Main);
-BroadcastResponse broadcastResponse = client.Broadcast(tx).Result;
-
-if (!broadcastResponse.Success)
-{
-    Console.WriteLine("ErrorCode: " + broadcastResponse.Error.ErrorCode);
-    Console.WriteLine("Error message: " + broadcastResponse.Error.Reason);
-}
-else
-{
-    Console.WriteLine("Success!");
-}
-```  
-
-### Or with local Bitcoin core
-
-```cs  
-using (var node = Node.ConnectToLocal(Network.Main)) //Connect to the node
-{
-    node.VersionHandshake(); //Say hello
-    //Advertize your transaction (send just the hash)
-    node.SendMessage(new InvPayload(InventoryType.MSG_TX, tx.GetHash()));
-    //Send it
-    node.SendMessage(new TxPayload(tx));
-    Thread.Sleep(500); //Wait a bit
-}
+var issuance = new IssuanceCoin(funding.Outputs.AsCoins().Single());
+Console.WriteLine(issuance.AssetId == new AssetId(book)); // True
 ```
 
-My Bitcoin Wallet have both, the book address and the “Nico” address.  
-
-![](../assets/NicoWallet.png)  
-
-As you can see, Bitcoin Core only shows the 0.0001 BTC of fees I paid, and ignore the 600 Satoshi coin because of spam prevention feature.
-
-This classical bitcoin wallet knows nothing about Colored Coins.  
-Worse: If a classical bitcoin wallet spend a colored coin, it will destroy the underlying asset and transfer only the bitcoin value of the **TxOut**. (600 satoshi)
-
-For preventing a user from sending Colored Coin to a wallet that do not support it, Open Asset have its own address format, that only colored coin wallets understand.  
+### Give Nicolas ten coins
 
 ```cs
-nico = BitcoinAddress.Create("15sYbVpRh6dyWycZMwPdxJWD4xbfxReeHe", Network.Main);
+var nicoKey = new Key();
+var nico = nicoKey.GetAddress(ScriptPubKeyType.Legacy, network);
+var builder = network.CreateTransactionBuilder()
+    .AddKeys(bookKey)
+    .AddCoins(issuance)
+    .IssueAsset(nico, new AssetMoney(issuance.AssetId, 10))
+    .SendFees(Money.Satoshis(10_000))
+    .SetChange(book);
+
+var tx = builder.BuildTransaction(true);
+Console.WriteLine(builder.Verify(tx)); // True
+foreach (var output in tx.Outputs)
+    Console.WriteLine($"{output.Value.Satoshi} sat  {output.ScriptPubKey}");
+```
+
+Look for the output with `OP_RETURN`. It carries the **marker** that tells a wallet how to interpret the quantities assigned to the other outputs.
+
+![An Open Assets marker contains a tag, version, quantities and metadata](../assets/ColorMaker.png)
+
+The asset quantity is ten. The bitcoin amount in Nicolas’s output is measured in satoshis. These are two different balances. The optional metadata can point to an asset definition, which we’ll revisit in [Ricardian contracts](ricardian_contracts.md).
+
+### What did the wallet see?
+
+In the original experiment the book and Nicolas shared a wallet. Bitcoin Core showed the bitcoin effect of the transaction.
+
+![The original transaction in Bitcoin Core](../assets/NicoWallet.png)
+
+An Open Assets wallet such as Coinprism also understood the marker.
+
+![The historical Coinprism view of the issued asset](../assets/Coinprism.png)
+
+A wallet unaware of Open Assets can accidentally destroy an asset by spending its bitcoin output without preserving the marker information. That’s why Open Assets had its own way of displaying a recipient address.
+
+```cs
 Console.WriteLine(nico.ToColoredAddress());
 ```
 
-```
-akFqRqfdmAaXfPDmvQZVpcAQnQZmqrx4gcZ
-```  
+**Exercise** Issue twelve coins instead of ten. Which output script changes?
 
-Now, you can take a look on an Open Asset compatible wallet like Coinprism, and see my asset correctly detected:  
+<!-- navigation -->
 
-![](../assets/Coinprism.png)  
+---
 
-As I have told you before, the Asset ID is derived from the issuer’s **ScriptPubKey**, here is how to get it in code:  
-
-```cs
-var book = BitcoinAddress.Create("1KF8kUVHK42XzgcmJF4Lxz4wcL5WDL97PB", Network.Main);
-var assetId = new AssetId(book).GetWif(Network.Main);
-Console.WriteLine(assetId); // AVAVfLSb1KZf9tJzrUVpktjxKUXGxUTD4e
-```  
+[← Previous](colored_coins.md) · [Contents](../SUMMARY.md) · [Next →](transfer_an_asset.md)

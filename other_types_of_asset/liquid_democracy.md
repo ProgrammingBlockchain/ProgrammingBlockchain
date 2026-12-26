@@ -1,218 +1,106 @@
-## Liquid Democracy {#liquid-democracy}
+## Liquid democracy
 
-### Overview {#overview}
+Imagine a company where the shareholders vote on business decisions. Alice knows marketing. When a proposal concerns finance, she’d like to hand her vote to Bob. Can we represent that choice with colored coins?
 
-This part is a purely conceptual exercise of one application of colored coins.
+We need two kinds of assets. A **Power Coin** represents an ongoing right to vote. A **Voting Coin** represents a ballot for one particular question. Alice can lend Bob her vote today without giving him a say in every future decision.
 
-Let’s imagine a company where some decisions are taken by a board of investors after a vote.
+### Issuing voting power
 
-*   Some investors do not know enough about a topic, so they would like to delegate decisions about some subjects to someone else.
-*   There is potentially a huge number of investors.
-*   As the CEO, you want the ability to sell voting power for financing the company.
-*   As the CEO, you want the ability to cast a vote when you decide.
+The founder (let’s call him Boss) issues Power Coins. In our diagrams they’re purple.
 
-How Colored Coins can help to organize such a vote transparently?
+![Power Coins represent voting power](../assets/PowerCoin.png)
 
-But before beginning, let’s talk about some downside of voting on the Blockchain:
+In the original example, Alice bought two Power Coins. She kept one and transferred the other to Satoshi.
 
-*   Nobody knows the real identity of a voter.
-*   Miners could censor (even if it would be provable, and not in their interest.)
-*   Even if nobody knows the real identity of the voter, behavioral analysis of a voter across several vote might reveal his identity.
+![Alice receives two Power Coins](../assets/Power2Alice.png)
 
-Whether these points are relevant or not is up to the vote organizer to decide.
+![Alice transfers one Power Coin to Satoshi](../assets/PowerCoin2.png)
 
-Let’s take an overview of how we would implement that.
+We’ll start from that ownership snapshot and simulate a single vote locally. Go back to [Unit tests](unit_tests.md) if you want to model how the Power Coins changed hands.
 
-### Issuing voting power {#issuing-voting-power}
+### Running a vote
 
-Everything start with the founder of the company (let’s call him Boss) wanting to sell “decision power” in his company to some investors. The decision power can take the shape of a colored coin that we will call for the sake of this exercise a “Power Coin”.
+Boss wants to borrow money to buy new production machinery. He issues a new asset for this proposal. Alice and Satoshi each receive one ballot.
 
-Let’s represent it in purple:  
-
-![](../assets/PowerCoin.png)  
-
-Let’s say that three persons are interested, Satoshi, Alice and Bob. (Yes, them again)  
-So Boss decides to sell each Power Coin at 0.1 BTC each.
-
-Let’s start funding some money to the ```powerCoin``` address, ```satoshi```, ```alice``` and ```bob```.  
+![One Voting Coin each for Alice and Satoshi](../assets/PowerCoin3.png)
 
 ```cs
-var powerCoin = new Key();
+using NBitcoin;
+using NBitcoin.OpenAsset;
+
+var network = Network.RegTest;
 var alice = new Key();
 var bob = new Key();
 var satoshi = new Key();
-var init = Network.Main.CreateTransaction();
-init.Outputs.Add(Money.Coins(1.0m), powerCoin);
-init.Outputs.Add(Money.Coins(1.0m), alice);
-init.Outputs.Add(Money.Coins(1.0m), bob);
-init.Outputs.Add(Money.Coins(1.0m), satoshi);
+var boss = new Key();
+var funding = network.CreateTransaction();
+funding.Inputs.Add(new TxIn());
+funding.Outputs.Add(Money.Coins(1m), boss.PubKey.Hash);
 
 var repo = new NoSqlColoredTransactionRepository();
-repo.Transactions.Put(init);
-```  
+repo.Transactions.Put(funding);
+var issuance = new IssuanceCoin(funding.Outputs.AsCoins().Single());
+var oneVote = new AssetMoney(issuance.AssetId, 1);
 
-Imagine that Alice buy 2 Power coins, here is how to create such transaction.  
-
-![](../assets/Power2Alice.png)  
-
-```cs
-var issuance = GetCoins(init,powerCoin)
-                .Select(c=> new IssuanceCoin(c))
-                .ToArray();
-var builder = Network.Main.CreateTransaction();
-var toAlice =
-    builder
+var ballots = network.CreateTransactionBuilder()
     .AddCoins(issuance)
-    .AddKeys(powerCoin)
-    .IssueAsset(alice, new AssetMoney(powerCoin, 2))
-    .SetChange(powerCoin)
-    .Then()
-    .AddCoins(GetCoins(init, alice))
+    .AddKeys(boss)
+    .IssueAsset(alice.PubKey.Hash, oneVote)
+    .IssueAsset(satoshi.PubKey.Hash, oneVote)
+    .SetChange(boss.PubKey.Hash)
+    .BuildTransaction(true);
+repo.Transactions.Put(ballots);
+```
+
+### Delegating a ballot
+
+Alice trusts Bob’s judgment on finance, so she transfers her Voting Coin to him. For clarity, we’ll leave fees out of this simulation.
+
+![Alice delegates her ballot to Bob](../assets/PowerCoin4.png)
+
+```cs
+var aliceVote = ColoredCoin.Find(ballots, repo)
+    .Single(c => c.ScriptPubKey == alice.PubKey.Hash.ScriptPubKey);
+var delegation = network.CreateTransactionBuilder()
+    .AddCoins(aliceVote)
     .AddKeys(alice)
-    .Send(alice, Money.Coins(0.2m))
-    .SetChange(alice)
+    .SendAsset(bob.PubKey.Hash, oneVote)
     .BuildTransaction(true);
-repo.Transactions.Put(toAlice);
-```  
+repo.Transactions.Put(delegation);
+```
 
-In summary, powerCoin issues 2 Power Coins to Alice and send the change to himself. Likewise, Alice send 0.2 BTC to powerCoin and send the change to herself.
+### Casting a vote
 
-Where **GetCoins** is  
+Boss announces separate destinations for yes and no. Satoshi is too busy to vote. Bob votes yes. Notice where we look up Bob’s coin. He received it in the **delegation**, after the initial distribution.
 
-```cs
-private IEnumerable<Coin> GetCoins(Transaction tx, Key owner)
-{
-    return tx.Outputs.AsCoins().Where(c => c.ScriptPubKey == owner.ScriptPubKey);
-}
-```  
-
-For some reason, Alice, might want to sell some of her voting power to Satoshi.  
-
-![](../assets/PowerCoin2.png)  
-
-You can note that I am double spending the coin of Alice from the **init** transaction.  
-****Such thing would not be accepted on the Blockchain. However, we have not seen yet how to retrieve unspent coins from the Blockchain easily, so let’s just imagine for the sake of the exercise that the coin was not double spent.
-
-Now that Alice and Satoshi have some voting power, let’s see how Boss can run a vote.
-
-### Running a vote {#running-a-vote}
-
-By consulting the Blockchain, Boss can at any time know **ScriptPubKeys** which owns Power Coins.  
-So he will send Voting Coins to these owner, proportionally to their voting power, in our case, 1 voting coin to Alice and 1 voting coin to Satoshi.  
-
-![](../assets/PowerCoin3.png)
-
-First, I need to create some funds for **votingCoin**.  
+![Bob sends the delegated Voting Coin to the yes destination](../assets/PowerCoin5.png)
 
 ```cs
-var votingCoin = new Key();
-var init2 = Network.Main.CreateTransaction();
-init2.Outputs.Add(Money.Coins(1.0m), votingCoin);
-repo.Transactions.Put(init2);
-```  
-
-Then, issue the voting coins.  
-
-```cs
-issuance = GetCoins(init2, votingCoin).Select(c => new IssuanceCoin(c)).ToArray();
-builder = Network.CreateTransactionBuilder();
-var toVoters =
-    builder
-    .AddCoins(issuance)
-    .AddKeys(votingCoin)
-    .IssueAsset(alice, new AssetMoney(votingCoin, 1))
-    .IssueAsset(satoshi, new AssetMoney(votingCoin, 1))
-    .SetChange(votingCoin)
-    .BuildTransaction(true);
-repo.Transactions.Put(toVoters);
-```  
-
-### Vote delegation {#vote-delegation}
-
-The problem is that the vote concern some financial aspect of the business, and Alice is mostly concerned by the marketing aspect.
-
-Her decision is to handout her voting coin to someone she trusts having a better judgment on financial matter. She chooses to delegate her vote to Bob.  
-
-![](../assets/PowerCoin4.png)  
-
-```cs
-var aliceVotingCoin = ColoredCoin.Find(toVoters,repo)
-                        .Where(c=>c.ScriptPubKey == alice.ScriptPubKey)
-                        .ToArray();
-builder = Network.Main.CreateTransactionBuilder();
-var toBob =
-    builder
-    .AddCoins(aliceVotingCoin)
-    .AddKeys(alice)
-    .SendAsset(bob, new AssetMoney(votingCoin, 1))
-    .BuildTransaction(true);
-repo.Transactions.Put(toBob);
-```  
-
-You can notice that there is no **SetChange** the reason is that the input colored coin is spent entirely, so nothing is left to be returned.
-
-### Voting {#voting}
-
-Imagine that Satoshi is too busy and decide not to vote. Now Bob must express his decision.  
-The vote concerns whether the company should ask for a loan to the bank for investing into new production machines.
-
-Boss says on the company’s website:
-
-Send your coins to 1HZwkjkeaoZfTSaJxDw6aKkxp45agDiEzN for yes and to 1F3sAm6ZtwLAUnj7d38pGFxtP3RVEvtsbV for no.
-
-Bob decides that the company should take the loan:  
-
-![](../assets/PowerCoin5.png)  
-
-```cs
-var bobVotingCoin = ColoredCoin.Find(toVoters, repo)
-    .Where(c => c.ScriptPubKey == bob.ScriptPubKey)
-    .ToArray();
-
-builder = Network.Main.CreateTransactionBuilder();
-var vote =
-    builder
-    .AddCoins(bobVotingCoin)
+var yes = new Key().PubKey.Hash;
+var bobVote = ColoredCoin.Find(delegation, repo).Single();
+var vote = network.CreateTransactionBuilder()
+    .AddCoins(bobVote)
     .AddKeys(bob)
-    .SendAsset(BitcoinAddress.Create("1HZwkjkeaoZfTSaJxDw6aKkxp45agDiEzN"),
-                new AssetMoney(votingCoin, 1))
+    .SendAsset(yes, oneVote)
     .BuildTransaction(true);
-```  
 
-Now Boss can compute the result of the vote and see 1-Yes 0-No, Yes win, so he takes the loan.  
-Every participants can also count the result by themselves.
+var cast = ColoredCoin.Find(vote, repo).Single();
+Console.WriteLine(cast.ScriptPubKey == yes.ScriptPubKey); // True
+Console.WriteLine(cast.Amount == oneVote); // True
+```
 
-### Alternative: Use of Ricardian Contract {#alternative-use-of-ricardian-contract}
+The tally is one yes, zero no and one uncast ballot. The board still has to decide whether that’s enough votes to approve the loan.
 
-In the previous exercise, we have supposed that Boss announced the modalities of the vote out of the Blockchain, on the company’s website.
+### What can go wrong?
 
-This works great, but Bob need to know that the website exists.
+A voter needs to know the proposal, the deadline and which destination means yes. An [asset definition](https://github.com/OpenAssets/open-assets-protocol/blob/master/asset-definition-protocol.mediawiki) can describe those rules. A [Ricardian contract](ricardian_contracts.md) can bind the published terms to the asset.
 
-Another solution is to publish the modalities of the vote directly on the Blockchain within an **Asset Definition File**, so some software can automatically get it and present it to Bob.
+That leaves other questions. How do voters verify the original allocation? What if the same ballot moves again after it reaches a counting address? Could someone identify Alice by following her past votes? A public history makes some questions easier to check and some kinds of privacy harder to keep.
 
-The only piece of code that would have changed is during the issuance of the Voting Coins to voters.  
+**Exercise** Look up Satoshi’s ballot in `ballots` and have him vote no. Which transactions would you need to inspect to count both votes?
 
-```cs
-issuance = GetCoins(init2, votingCoin).Select(c => new IssuanceCoin(c)).ToArray();
-issuance[0].DefinitionUrl = new Uri("http://boss.com/vote01.json");
-builder = Network.Main.CreateTransactionBuilder();
-var toVoters =
-    builder
-    .AddCoins(issuance)
-    .AddKeys(votingCoin)
-    .IssueAsset(alice, new AssetMoney(votingCoin, 1))
-    .IssueAsset(satoshi, new AssetMoney(votingCoin, 1))
-    .SetChange(votingCoin)
-    .BuildTransaction(true);
-repo.Transactions.Put(toVoters);
-```  
+<!-- navigation -->
 
-In such case, Bob can see that during the issuance of his voting coin, an **Asset Definition File** was published, which is nothing more than a JSON document whose schema is partially [specified in Open Asset](https://github.com/OpenAssets/open-assets-protocol/blob/master/asset-definition-protocol.mediawiki).The schema can be extended to have information about things like:
+---
 
-*   Expiration of the vote
-*   Destination of the votes for each candidates
-*   Human friendly description of it
-
-However, imagine that a hacker wants to cheat the vote. He can always modify the json document (either man in the middle attack, physical access to boss.com, or access to Bob’s machine) so Bob is tricked and send his vote to the wrong candidate.
-
-Transforming the **Asset Definition File** into a **Ricardian Contract** by signing it would make any modification immediately detectable by Bob’s software. (See [Proof Of Authenticity](https://github.com/OpenAssets/open-assets-protocol/blob/master/asset-definition-protocol.mediawiki) in the Asset Definition Protocol)
+[← Previous](ricardian_contracts.md) · [Contents](../SUMMARY.md) · [Next →](proof_of_burn_and_reputation.md)

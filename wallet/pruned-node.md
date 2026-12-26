@@ -1,19 +1,25 @@
-# Pruned Node {#pruned-node}
+## Pruned node
 
-A pruned Bitcoin node is technically still a Bitcoin full node, however it prunes its local blockchain in order to save disk space. Both Stratis's Bitcoin node and Bitcoin Core is capable of pruning.  
-Compared to an archeological full node, a pruned node cannot serve old blocks to other nodes, and it cannot use a few full node settings, most notably Bitcoin Core's `txindex=1`.  
+What if your laptop can validate the blockchain but doesn’t have room to keep every block?
 
-Since those, who are looking at pruning compromise tend to want to lower other requirements of running a full node, too, therefore this is a good place to insert some ideas on how to do that in Bitcoin Core:  
+A **pruned node** checks blocks as a full node does. It also keeps the current set of unspent outputs. Once it no longer needs older block and undo data for normal operation, it can delete them to save space.
 
+For instance, this line in Bitcoin Core’s configuration requests an automatic pruning target of 5,000 MiB for block and undo files.
+
+```ini
+prune=5000
 ```
-prune=550
 
-maxconnections=8
-listen=0
-maxuploadtarget=144
+The whole data directory will be larger. The chain state, indexes and wallet files take space too. Run `bitcoind -help` and read the `-prune` option for your version before changing an existing node.
 
-checkblocks=1
-checklevel=0
+### The catch for wallets
 
-txindex=0
-```
+Imagine restoring a wallet that first received a payment five years ago. Your pruned node may know that the output is still unspent but no longer have the block you need to reconstruct the wallet’s history. A rescan that needs those blocks can require downloading them again.
+
+**Exercise** Which would you choose for a new shop that only needs to watch future invoices? What changes if you’re building a block explorer that serves every transaction since the genesis block?
+
+<!-- navigation -->
+
+---
+
+[← Previous](full-node.md) · [Contents](../SUMMARY.md) · [Next →](full-spv-node.md)

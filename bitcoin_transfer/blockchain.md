@@ -1,18 +1,31 @@
-## Blockchain {#blockchain}
+## Blockchain
 
-You might have noticed that while we proved ownership of the spent TxOut, we have not yet proven the TxOut actually exists. This is where the main function of the Blockchain shines:
+We’ve learned how to identify an output by its transaction ID and index. But what stops someone from inventing a transaction, pointing to one of its outputs and claiming a fortune?
 
-The Blockchain is the database of all transactions that have happened since the first Bitcoin transaction, known as the Genesis block. The Blockchain is duplicated all around the world. If you use Bitcoin Core, you have the whole Blockchain on your computer. Once a transaction appears on the Blockchain, it is very easy to prove its existence.
+A signature alone won’t answer that question. We also need to know which transactions happened, in which order, and whether the output has already been spent.
 
-**Miners** are entities whose only goal is to insert a transaction in The Blockchain. However miners do not modify the blockchain everytime they receive one transaction. Instead each of them try to add a whole batch of transactions at the same time in something known as a **block**. Other nodes on the network confirm the new block obeys the rules set forth in the Bitcoin protocol. If two miners add a block at the same time, we have a **fork**, but ultimately only the branch of the fork with the most **work** will be continued. If a miner tries to include an invalid transaction in his block, the other nodes will not recognize it and the miner loses the investment spent on creating the block.
+### From transactions to blocks
 
-Once a miner manages to submit a valid block, all transactions inside are considered **Confirmed**. When this happens all miners must discard their current work and begin working on a new block using new transactions. When a block is confirmed it is added to the Blockchain as the most recent block. The likelihood of this addition being undone decreases dramatically with every subsequent block that is added on top of it.
+A **miner** collects transactions into a candidate block. The block header includes the hash of the previous block’s header and a Merkle root that commits to the transactions in this block. Starting with the **genesis block**, these links form the blockchain.
 
-For the first time in history we have a database which can’t easily be rewritten, eliminates the need for trust, resists censorship, and is widely distributed. Comparing the Blockchain to a ledger is only relevant if we consider Bitcoin as a currency.
+A **full node** checks each block against Bitcoin’s rules. Among other things, it checks that ordinary inputs refer to unspent outputs, that the spending conditions are met and that the transaction doesn’t create extra money. It removes the spent outputs from its set of **unspent transaction outputs** (UTXOs) and adds the new spendable ones.
 
-The Blockchain is a database, and you give meaning to its data. As you will soon discover, a bitcoin transaction can bear more information than just bitcoin transfers. A bitcoin transaction is a row in a database that can never be erased.
+That’s why inventing a rich relative who paid you a fortune only works in a console app.
 
-As a user, you can verify that a specific transaction exists in the Blockchain in two different ways:
+### Confirmations
 
-*   Check the entire Blockchain, which at the time of this writing is several gigabytes in size.
-*   Ask for a partial Merkle tree, which are a few kilobytes in size. We will talk about Merkle trees later in relation to Simple Payment Verification (SPV).
+When a transaction appears in a block on your node’s active chain, it has one **confirmation**. Each block built on top adds another.
+
+Sometimes two miners find blocks almost simultaneously. Different nodes may see different tips for a while. A node follows the valid chain with the most accumulated proof of work. If it changes branches, some payments may lose confirmations or disappear from the active chain. Wallets need to handle these **reorganizations**.
+
+### How does a wallet check a payment?
+
+A [full node](../wallet/full-node.md) validates the blocks. A lighter wallet can check a [Merkle proof](../wallet/spv-node.md) against a block header to see whether a particular transaction was included. That proof alone can’t tell you whether someone has spent the output since.
+
+We’ll come back to the trade-offs when we [build a wallet](../wallet/README.md).
+
+<!-- navigation -->
+
+---
+
+[← Previous](transaction.md) · [Contents](../SUMMARY.md) · [Next →](the_blockchain_is_more_than_just_bitcoin.md)

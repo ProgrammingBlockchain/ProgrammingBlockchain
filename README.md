@@ -1,64 +1,34 @@
-![](assets/ProgrammingBlockchain.png)  
+<p align="center">
+  <img src="assets/bitcoin.png" width="96" alt="">
+</p>
 
-[Click here for code examples](https://github.com/ProgrammingBlockchain/ProgrammingBlockchainCodeExamples/)
-## [Click here to read the book](https://programmingblockchain.gitbooks.io/programmingblockchain/content/)
+# Programming the Blockchain in C#
 
-## Community
-[![Gitter](https://badges.gitter.im/MetacoSA/NBitcoin.svg)](https://gitter.im/MetacoSA/NBitcoin?utm_source=badge&utm_medium=badge&utm_campaign=pr-badge)
+By [Nicolas Dorier, Bill Strait and nopara73](cover.md) · Community Edition
 
-## Other languages
-- Indonesian: [Read](https://programmingblockchain.gitbooks.io/programmingblockchainindonesian/content/) - [GitHub](https://github.com/ProgrammingBlockchain/ProgrammingBlockchain-Indonesian) - [GitBook](https://programmingblockchain.gitbook.io/programmingblockchainindonesian/)  
-- Japanese: [Read](https://programmingblockchain.gitbooks.io/programmingblockchain-japanese/content/) - [GitHub](https://github.com/ProgrammingBlockchain/ProgrammingBlockchain-Japanese) - [GitBook](https://www.gitbook.com/book/programmingblockchain/programmingblockchain-japanese)
-- Korean: [GitHub](https://github.com/ProgrammingBlockchain/ProgrammingBlockchain-Korean) 
+What does your wallet actually do when you hit **Send**? In this book you’ll build a Bitcoin transaction by hand in C# with [NBitcoin](https://github.com/MetacoSA/NBitcoin). You’ll follow a coin from one transaction to the next, work out where the change goes and see what a signature proves.
 
-## Quick feedback
-If you notice any mistakes and don't want to fix them yourself, open an issue [on the GitHub page of the book.](https://github.com/ProgrammingBlockchain/ProgrammingBlockchain)  
-If you are reading this book with GitBook, you can also create a quick inline comment by clicking the "+" button for the paragraph.
+**[Start reading →](foreword.md)** · [Table of contents](SUMMARY.md) · [Set up your first project](introduction/project_setup.md)
 
-## How can I fix a typo? aka quick contribution
-1. Find [the book on GitHub](https://github.com/ProgrammingBlockchain/ProgrammingBlockchain)
-2. Fork
-3. Edit file
-4. Make a pull request
+## Pick a chapter
 
-## How can I write a new chapter? aka extensive contribution
-1. Find [the book on GitHub](https://github.com/ProgrammingBlockchain/ProgrammingBlockchain)
-2. Fork
-3. Clone your fork
-4. Download and install [GitBook Editor](https://legacy.gitbook.com/editor)
-5. Open GitBook Editor
-6. Select "Import" and select the folder where you cloned your fork
-7. Edit book
-8. Save files and Sync
-9. Make a pull request
+| Chapter | What you’ll do |
+| --- | --- |
+| [Introduction](introduction/README.md) | Set up C# and generate your first address. |
+| [Bitcoin transfer](bitcoin_transfer/README.md) | Build, sign and check a payment offline. |
+| [Key generation and encryption](key_generation/README.md) | Derive a family of keys from one seed. |
+| [Other types of ownership](other_types_of_ownership/README.md) | Split control of a coin between signers. |
+| [Other types of asset](other_types_of_asset/README.md) | Explore how colored coins represented assets. |
+| [Create your own wallet](wallet/README.md) | Compare ways to find and verify your payments. |
 
-## How can I write a new chapter? aka extensive contribution (for those literate in git and markdown)
-1. Find [the book on GitHub](https://github.com/ProgrammingBlockchain/ProgrammingBlockchain)
-2. Fork
-3. Clone your fork to your computer
-4. Download and install the [Atom editor](https://atom.io/) (or your favorite editors: notepad++, vim, etc.)
-5. Open Atom
-6. Select "Open Folder" and select the folder where you cloned your fork
-7. Edit the book with the help of the Markdown Preview package (Cmd/Ctrl-Shift-M)
-8. Save files
-9. Commit and push to your remote repo with your favorite git client (GitHub Desktop, Git BASH, SourceTree, etc.)
-10. Make a pull request
+The [first transaction](bitcoin_transfer/spend_your_coin.md) needs no funds, node or account. Use throwaway keys throughout the book. Some later chapters and the [original code examples](https://github.com/ProgrammingBlockchain/ProgrammingBlockchainCodeExamples) describe older software and services.
 
-## Enhancing your learning process  
-Making contributions while you are reading is a good way to learn faster. If you have a hard time understanding something, try to reword it and make a pull request for other readers.
+## Read offline
 
-You can also help [fixing issues](https://github.com/ProgrammingBlockchain/ProgrammingBlockchain/issues). (Protip for university students: a good GitHub profile is more valuable than a diploma in the job market.)
+Clone or download this repository to read the Markdown files with their diagrams. To make a single HTML file, an EPUB or a printable PDF, follow the [offline build instructions](CONTRIBUTING.md#offline-editions).
 
-## How to feed us
-For every donation on this address, you will appear on [http://n.bitcoin.ninja/](http://n.bitcoin.ninja/).  
+## Translations
 
-![1KF8kUVHK42XzgcmJF4Lxz4wcL5WDL97PB](assets/BookQr.png)  
+[Indonesian](https://github.com/ProgrammingBlockchain/ProgrammingBlockchain-Indonesian) · [Japanese](https://github.com/ProgrammingBlockchain/ProgrammingBlockchain-Japanese) · [Korean](https://github.com/ProgrammingBlockchain/ProgrammingBlockchain-Korean)
 
-[1KF8kUVHK42XzgcmJF4Lxz4wcL5WDL97PB](https://www.smartbit.com.au/address/1KF8kUVHK42XzgcmJF4Lxz4wcL5WDL97PB)
-
-## Links
-
-[The book on GitHub](https://github.com/ProgrammingBlockchain/ProgrammingBlockchain)  
-[The book on GitBook](https://www.gitbook.com/book/programmingblockchain/programmingblockchain)
-[Code examples on GitHub](https://github.com/ProgrammingBlockchain/ProgrammingBlockchainCodeExamples/)  
-[Hall of the Makers](http://n.bitcoin.ninja/) (here are the true makers: those that succeeded in completing the challenges of this book.)
+[Suggest a fix](CONTRIBUTING.md) · [Report a problem](https://github.com/ProgrammingBlockchain/ProgrammingBlockchain/issues/new) · [How to feed us](introduction/crowdfunding_this_book.md) · [CC BY-SA 3.0](introduction/license_cc_asa_3u.md)

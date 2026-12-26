@@ -1,4 +1,4 @@
-## “The Blockchain is more than just Bitcoin” {#the-blockchain-is-more-than-just-bitcoin}
+## “The Blockchain is more than just Bitcoin”
 
 The interesting thing is that this same sentence is used by two different groups of people.  
 It is used by Bitcoin-As-A-Currency believers as argument for their bullish prediction of Bitcoin’s value.  
@@ -9,3 +9,9 @@ But there is one thing we all agree on: an immutable database that cannot be cen
 Notaries who record facts that can be used in court could store their documents permanently in The Blockchain. Audits can become automatic and provable when assets and ownership are stored and transferred on The Blockchain. All Money Transmitters can prove their solvency publicly. Automatic trading scripts can trade between themselves without human intervention or the need for authorization from a central authority.  
 
 In the rest of this book we will explore the fundamentals required to enable all of these technologies and more. It all starts with spending a bitcoin.
+
+<!-- navigation -->
+
+---
+
+[← Previous](blockchain.md) · [Contents](../SUMMARY.md) · [Next →](spend_your_coin.md)

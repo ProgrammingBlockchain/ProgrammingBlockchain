@@ -1,113 +1,39 @@
-## Is it random enough? {#is-it-random-enough}
+## Is it random enough?
 
-When you call **new Key()**, under the hood, you are using a PRNG ([Pseudo-Random-Number-Generator](https://en.wikipedia.org/wiki/Pseudorandom_number_generator)) to generate your private key. On Windows, it uses the **RNGCryptoServiceProvider**, a .NET wrapper around the Windows Crypto API.
+Two programs can print completely different numbers each time you run them. Does that mean both are suitable for generating private keys?
 
-On Android, I use the **SecureRandom** class, and in fact, you can use your own implementation with **RandomUtils.Random**.
+The property we care about is **unpredictability**. A clock tick or the position of a mouse can change every time you look and still be a poor source of secret key material. Even a long sequence of random-looking digits tells you very little about how it was generated.
 
-On iOS, I have not implemented it and you will need to create your own **IRandom** implementation.
-
-For a computer, being random is hard. But the biggest issue is that it is impossible to know if a series of numbers is really random.
-
-If malware modifies your PRNG (and so, can predict the numbers you will generate), you won’t see it until it is too late.
-
-It means that a cross platform and naïve implementation of PRNG (like using the computer’s clock combined with CPU speed) is dangerous. But you won’t see it until it is too late.
-
-For performance reasons, most PRNG works the same way: a random number, called a **Seed**, is chosen, then a predictable formula generates the next number each time you ask for it.
-
-The amount of randomness of the seed is defined by a measure we call **Entropy**, but the amount of **Entropy** also depends on the observer.
-
-Let’s say you generate a seed from your clock time.
-And let’s suppose, for simplicity, that your clock has a 1ms resolution. (Actually, it is a bit more - about 15ms.)
-
-If your attacker knows that you generated the key last week, then your seed has
-1000 \* 60 \* 60 \* 24 \* 7 = 604800000 possibilities.
-
-For such attacker, the entropy is log<sub>2</sub>(604800000) = 29.17 bits.
-
-And enumerating such a number on my home computer took less than 2 seconds. We call such enumeration “brute forcing”.
-
-However let’s say, you use the clock time + the process id for generating the seed.
-Let’s imagine that there are 1024 different process ids.
-
-So now, the attacker needs to enumerate 604800000 \* 1024 possibilities, which take around 2000 seconds.
-Now, let’s add the time when I turned on my computer, assuming the attacker knows I turned it on today, it adds 86400000 possibilities.
-
-Now, the attacker needs to enumerate 604800000 \* 1024 \* 86400000 = 5,35088E+19 possibilities.
-However, keep in mind that if the attacker has infiltrated my computer, he can get this last piece of info, and bring down the number of possibilities, reducing entropy.
-
-Entropy is measured by **log<sub>2</sub>(possibilities)** and so log<sub>2</sub>(5,35088E+19) = 65 bits.
-
-Is it enough? Probably, assuming your attacker does not know more information about the realm of possibilities used to generate the seed.
-
-But since the hash of a public key is 20 bytes (160 bits), it is smaller than the total universe of the addresses. You might do better.
-
-> **Note:** Adding entropy is linearly harder, cracking entropy is exponentially harder
-
-An interesting way of generating entropy quickly is by incorporating human intervention, such as moving the mouse.
-
-If you don’t completely trust the platform PRNG (which is [not so paranoic](http://android-developers.blogspot.fr/2013/08/some-securerandom-thoughts.html)), you can add entropy to the PRNG output that NBitcoin is using.
+For the exercises, let NBitcoin generate the key.
 
 ```cs
-RandomUtils.AddEntropy("hello");
-RandomUtils.AddEntropy(new byte[] { 1, 2, 3 });
-var nsaProofKey = new Key();
-```
+using NBitcoin;
 
-What NBitcoin does when you call **AddEntropy(data)** is:
-**additionalEntropy = SHA(SHA(data) ^ additionalEntropy)**
-
-Then when you generate a new number:
-**result = SHA(PRNG() ^ additionalEntropy)**
-
-## Key Derivation Function {#key-derivation-function}
-
-However, what is most important is not the number of possibilities. It is the time that an attacker would need to successfully break your key. That’s where KDF enters the game.
-
-KDF, or **Key Derivation Function** is a way to have a stronger key, even if your entropy is low.
-
-Imagine that you want to generate a seed, and the attacker knows that there are 10,000,000 possibilities.
-Such a seed would be normally cracked pretty easily.
-
-But what if you could make the enumeration slower?
-A KDF is a hash function that waste computing resources on purpose.
-Here is an example:
-
-```cs
-var derived = SCrypt.BitcoinComputeDerivedKey("hello", new byte[] { 1, 2, 3 });
-RandomUtils.AddEntropy(derived);
-```
-
-Even if your attacker knows that your source of entropy is 5 letters, he will need to run Scrypt to check each possibility, which take 5 seconds on my computer.
-
-The bottom line is: There is nothing paranoid in distrusting a PRNG, and you can mitigate an attack by both adding entropy and also using a KDF.
-Keep in mind that an attacker can decrease entropy by gathering information about you or your system.
-If you use the timestamp as entropy source, then an attacker can decrease the entropy by knowing you generated the key last week, and that you only use your computer between 9am and 6pm.
-
-In the previous part I talked briefly about a special KDF called **Scrypt**. As I said, the goal of a KDF is to make brute force costly.
-
-So it should be no surprise for you that a standard already exists for encrypting your private key with a password using a KDF. This is [BIP38](http://www.codeproject.com/Articles/775226/NBitcoin-Cryptography-Part).
-
-![](../assets/EncryptedKey.png)
-
-```cs
 var privateKey = new Key();
-var bitcoinPrivateKey = privateKey.GetWif(Network.Main);
-Console.WriteLine(bitcoinPrivateKey); // L1tZPQt7HHj5V49YtYAMSbAmwN9zRjajgXQt9gGtXhNZbcwbZk2r
-BitcoinEncryptedSecret encryptedBitcoinPrivateKey = bitcoinPrivateKey.Encrypt("password");
-Console.WriteLine(encryptedBitcoinPrivateKey); // 6PYKYQQgx947Be41aHGypBhK6TA5Xhi9TdPBkatV3fHbbKrdDoBoXFCyLK
-var decryptedBitcoinPrivateKey = encryptedBitcoinPrivateKey.GetSecret("password");
-Console.WriteLine(decryptedBitcoinPrivateKey); // L1tZPQt7HHj5V49YtYAMSbAmwN9zRjajgXQt9gGtXhNZbcwbZk2r
-
-Console.ReadLine();
+Console.WriteLine(privateKey.PubKey);
 ```
 
-Such encryption is used in two different cases:
+Leave the library’s cryptographic random number generator in place. Avoid making your own keys from timestamps, passwords or `System.Random`. Microsoft explains [when to use a cryptographic random number generator](https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/quality-rules/ca5394).
 
-*   You do not trust your storage provider (they can get hacked)
-*   You are storing the key on the behalf of somebody else (and you do not want to know their key)
+### Protecting an existing key
 
-If you own your storage, then encrypting at the database level might be enough.
+Generating a key and storing it are two different problems. Some older wallets used [BIP 38](https://bips.dev/38/) to encrypt a single private key under a passphrase. A **key derivation function** turns the passphrase into key material for encryption. It adds work to each attempt to decrypt the record. You still need a good passphrase.
 
-Be careful if your server takes care of decrypting the key, an attacker might attempt to DDOS your server by forcing it to decrypt lots of keys.
+![A passphrase protects an existing private key](../assets/EncryptedKey.png)
 
-Delegate decryption to the ultimate end user when you can.
+Let’s see how that format works with our throwaway key. The example passphrase is public. Use it only here.
+
+```cs
+var secret = privateKey.GetWif(Network.Main);
+var encrypted = secret.Encrypt("practice only");
+var decrypted = encrypted.GetSecret("practice only");
+Console.WriteLine(decrypted.PrivateKey.PubKey == privateKey.PubKey); // True
+```
+
+Notice that we compared public keys. There’s no need to print either private key. Also notice what we’ve backed up. If we make another independent key tomorrow, this encrypted record won’t contain it.
+
+<!-- navigation -->
+
+---
+
+[← Previous](README.md) · [Contents](../SUMMARY.md) · [Next →](new_key.md)

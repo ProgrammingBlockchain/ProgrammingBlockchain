@@ -1,5 +1,11 @@
-## License: CC (ASA 3U) {#license-cc-asa-3u}
+## License
 
-You are free to share and adapt, as specified in the Attribution-Share Alike 3.0 Unported (CC BY-SA 3.0).
+You are free to share and adapt this book under the [Creative Commons Attribution-ShareAlike 3.0 Unported license (CC BY-SA 3.0)](https://creativecommons.org/licenses/by-sa/3.0/).
 
-![](../assets/ccasa3u.png)
+![CC BY-SA](../assets/ccasa3u.png)
+
+<!-- navigation -->
+
+---
+
+[← Previous](diagrams.md) · [Contents](../SUMMARY.md) · [Next →](pre-requisites.md)

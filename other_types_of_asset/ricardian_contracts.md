@@ -1,109 +1,50 @@
-## Ricardian contracts {#ricardian-contracts}
+## Ricardian contracts
 
-** WARNING: This is not really used anymore, this section is for pure curiosity **
+This example comes from Nicolas Dorier’s original article for the Coinprism blog. It explores a way to tie an Open Assets token to the terms promised by its issuer.
 
-This part is a copy of an article I wrote on [Coinprism’s blog](http://blog.coinprism.com/2014/12/10/colored-coins-and-ricardian-contracts/). At the time of this writing, NBitcoin do not have any code related to Ricardian Contracts.
+Imagine buying a token that lets you vote in an election. The issuer’s website lists three candidates, A, B and C. You come back tomorrow and discover that someone has replaced C with D. Which list did you agree to?
 
-### What is a Ricardian Contract {#what-is-a-ricardian-contract}
+### Connect the terms to the asset
 
-Generally, an asset is any object representing rights which can be redeemed to an issuer on specific conditions.
+[Ian Grigg’s description of a Ricardian contract](https://iang.org/papers/ricardian_contract.html) brings together a human-readable agreement, data that software can interpret, a digital signature and an identifier for the document.
 
-*   A company’s share gives right to dividends.
-*   A bond gives right to the principal at maturity, coupons bears interest for every period.
-*   A voting token gives right to vote decisions about an entity. (Company, election.)
-*   Some mix are possible : A share can also be a voting token for the company’s president election.
+In [Open Assets](https://github.com/OpenAssets/open-assets-protocol/blob/master/specification.mediawiki), the asset ID depends on the script of the output used for issuance. We could use a [P2SH](../other_types_of_ownership/p2sh_pay_to_script_hash.md) output and include a commitment to the contract in the redeem script.
 
-Such rights are typically enumerated inside a Contract, and signed by the issuer (and a trusted party if needed, like a notary).
+```text
+RedeemScript = <HASH160(contract)> OP_DROP <issuer's spending script>
+ScriptPubKey = OP_HASH160 <HASH160(RedeemScript)> OP_EQUAL
+AssetId      = HASH160(ScriptPubKey)
+```
 
-A Ricardian contract is a Contract which is cryptographically signed by the issuer, and cannot be dissociated from the asset.
+The first instruction pushes the contract hash. `OP_DROP` removes it from the stack before the issuer’s spending script runs. It still forms part of the redeem script, so changing the contract changes the script hash the wallet expects.
 
-So the contract cannot be denied, tampered, and is provably signed by the issuer.  
-Such contract can be kept confidential between the issuer and the redeemer, or published.
+### How does a wallet find the contract?
 
-Open Asset can already support all of that without changing the core protocol, and here is how.
-
-### Ricardian Contract inside Open Asset {#ricardian-contract-inside-open-asset}
-
-[Here](http://iang.org/papers/ricardian_contract.html) is the formal definition of a ricardian contract:
-
-1.  A contract offered by an issuer to holders,
-2.  for a valuable right held by holders, and managed by the issuer,
-3.  easily readable by people (like a contract on paper),
-4.  readable by programs (parsable like a database),
-5.  digitally signed,
-6.  carries the keys and server information, and
-7.  allied with a unique and secure identifier.
-
-An AssetId is specified by OpenAsset in such way :
-
-```AssetId = Hash160(ScriptPubKey)```
-
-Let’s make such **ScriptPubKey** a P2SH as:
-
-```ScriptPubKey = OP_HASH160 Hash(RedeemScript) OP_EQUAL```
-
-Where:
-
-```RedeemScript = HASH160(RicardianContract) OP_DROP IssuerScript```
-
-**IssuerScript** refer to a classical P2PKH for a simple issuer, multi sig if issuance need several consents. (Issuer + notary for example.)
-
-It should be noted that from Bitcoin 0.10, IssuerScript is arbitrary and can be anything.
-
-The **RicardianContract** can be arbitrary, and kept private. Whoever holds the contract can prove that it applies to this Asset thanks to the hash in the ScriptPubKey.
-
-But let’s make such RicardianContract discoverable and verifiable by wallet clients with the Asset Definition Protocol.
-
-Let’s assume we are issuing a Voting token for candidate A, B or C.
-
-Let’s add to the Open Asset Marker, the following asset definition url: ```u=http://issuer.com/contract```
-
-In the http://issuer.com/contract page, let’s create the following [Asset Definition File](https://github.com/OpenAssets/open-assets-protocol/blob/8b945ba68a781358947325ac008cdd740c89adb3/asset-definition-protocol.mediawiki):  
+The issuer could put a URL in the marker metadata. The [asset definition file](https://github.com/OpenAssets/open-assets-protocol/blob/master/asset-definition-protocol.mediawiki) at that URL could include the voting rules and a link to a readable copy. This simplified example uses placeholders for the script and document hash.
 
 ```json
 {
-    "IssuerScript" : IssuerScript,
-    "name" : "MyAsset",
-    "contract_url" : "http://issuer.com/readableContract",
-    "contract_hash" : "DKDKocezifefiouOIUOIUOIufoiez980980",
-    "Type" : "Vote",
-    "Candidates" : ["A","B","C"],
-    "Validity" : "10 jan 2015"
+  "name": "Board election",
+  "issuer_script": "<issuer script>",
+  "contract_url": "https://issuer.example/election/terms",
+  "contract_hash": "<hash of the human-readable terms>",
+  "candidates": ["A", "B", "C"],
+  "deadline": "2015-01-10"
 }
-```  
+```
 
-And now we can define the RicardianContract:
+Suppose we commit to the exact bytes of this file. Holders can save it, check the linked document against its hash and reconstruct the expected asset ID. Even a change in whitespace can matter, so agree on the encoding and keep the original bytes.
 
-```RicardianContract = AssetDefinitionFile```
+### What can we check?
 
-This terminate our RicardianContract implemented in OA.
+- **Content.** Does the saved file match the commitment behind the asset ID?
+- **Authority.** Does the issuer’s signature check out against a key the voter recognizes?
+- **Availability.** If the website disappears, did the voter keep a copy of both the definition and the terms?
 
-### Check list {#check-list}
+A hash can help a voter detect a changed list of candidates. It can’t make the issuer hold the election or count the votes honestly. Let’s see how we might represent the votes themselves.
 
-* **A contract offered by an issuer to holders.**  
-The contract is hosted by the issuer, unalterable, and signed every time the Issuer issues a new asset,
+<!-- navigation -->
 
-* **For a valuable right held by holders, and managed by the issuer.**  
-The right in this sample is a voting right for candidate A,B,C to redeem before 10 jan 2015.
+---
 
-* **Easily readable by people (like a contract on paper.)**  
-The human readable contract is in the contract_url, but the JSON might be enough.
-
-* **Readable by programs, (parsable like a database.)**  
-The details of the vote are inside the **AssetDefinitionFile**, in JSON format, the authenticity of the contract is verified by software with the **IssuerScript**, and the hash in the **ScriptPubKey**.
-
-* **Digitally signed.**  
-The **ScriptPubKey** is signed when the issuer issues the asset, thus, also the hash of the contract, and by extension, the contract itself.
-
-* **Carries the keys and server. informationIssuerScript** is included in the contract
-
-* **Allied with a unique and secure identifier.**  
-The **AssetId** is defined by **Hash(ScriptPubKey)** that can’t be changed and is unique.
-
-### What is it for? {#what-is-it-for}
-
-Without Ricardian Contract, it is easy for a malicious issuer to modify or repudiate an Asset Definition File.
-
-Ricardian Contract enforces non-repudiation, make a contract unalterable, so it facilitate arbitration matter between redeemers and issuers.
-
-Also, since the Asset Definition File can’t be changed, it becomes possible to save it on redeemer’s own storage, preventing rupture of access to the contract by a malicious issuer.
+[← Previous](unit_tests.md) · [Contents](../SUMMARY.md) · [Next →](liquid_democracy.md)

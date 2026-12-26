@@ -1,8 +1,11 @@
-## Complementary Reading {#complementary-reading}
+## Complementary reading
 
-Here is some literature that you can use to complete this book:
+- [Mastering Bitcoin](https://github.com/bitcoinbook/bitcoinbook) by Andreas M. Antonopoulos and David A. Harding takes a broader look at how Bitcoin works.
+- The [Bitcoin Developer Guide](https://developer.bitcoin.org/devguide/) explains the protocol behind the examples.
+- The [NBitcoin tests](https://github.com/MetacoSA/NBitcoin/tree/master/NBitcoin.Tests) show how the library’s developers use the same classes we’ll meet in the book.
 
-*   [Mastering Bitcoin of Andreas M. Antonopoulos](https://github.com/bitcoinbook/bitcoinbook)
-*   [The Bitcoin Developer’s Reference Guide](https://bitcoin.org/en/developer-guide)
-*   [Nicolas Dorier’s articles on CodeProject](http://www.codeproject.com/script/Articles/MemberArticles.aspx?amid=6354608)
-*   [nopara73's articles on CodeProject](http://www.codeproject.com/script/Articles/MemberArticles.aspx?amid=10170217)
+<!-- navigation -->
+
+---
+
+[← Previous](crowdfunding_this_book.md) · [Contents](../SUMMARY.md) · [Next →](diagrams.md)

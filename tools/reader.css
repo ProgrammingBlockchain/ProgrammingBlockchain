@@ -1,0 +1,124 @@
+/* A single self-contained book, readable on screen and on paper. */
+:root {
+  --ink: #172638;
+  --link: #145d68;
+  --gold: #a6660d;
+  --paper: #fff;
+  --rail: 18rem;
+  --sans: "Segoe UI", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  font: 100%/1.65 Georgia, serif;
+  overflow-wrap: anywhere;
+}
+
+body {
+  margin: 0;
+  padding: 3rem clamp(1rem, 5vw, 5rem) 6rem;
+  font-size: 1.125rem;
+}
+
+body > * { max-width: 43rem; margin-inline: auto; }
+header#title-block-header { display: none; }
+a { color: var(--link); text-underline-offset: .17em; }
+a:hover, a:focus-visible { color: var(--gold); }
+h1, h2, h3, h4, th, nav { font-family: var(--sans); }
+h1, h2, h3, h4 { line-height: 1.2; text-wrap: balance; scroll-margin: 2rem; }
+h1 { margin-top: 2.5em; padding-top: .55em; font-size: 2.3em; letter-spacing: -.035em; border-top: 4px solid var(--gold); }
+h2 { margin-top: 2.5em; font-size: 1.65em; letter-spacing: -.025em; }
+h3 { margin-top: 2em; font-size: 1.2em; }
+#cover { margin-top: 0; text-align: center; font-size: 2.65em; }
+#cover + p { color: var(--gold); font: 650 .82rem var(--sans); text-transform: uppercase; letter-spacing: .15em; }
+#cover + p em { font-style: normal; }
+#cover ~ p:not(#foreword ~ p) { text-align: center; }
+#cover ~ p:has(+ nav) { font: .86rem var(--sans); color: #47576b; }
+img[alt="Bitcoin"] { width: 9rem; }
+body > button { display: none; }
+img { max-width: 100%; height: auto; }
+p > img:only-child { display: block; margin: 1.65em auto; }
+blockquote { border-left: .22rem solid #d7b471; padding-left: 1.1rem; color: #47576b; }
+li + li { margin-top: .35em; }
+body > ul, body > ol { box-sizing: border-box; padding-left: 1.4em; }
+table { border-collapse: collapse; width: 100%; font-size: .93em; }
+th, td { padding: .55em; border-bottom: 1px solid #cad3dc; text-align: left; vertical-align: top; }
+th { font-size: .89em; background: #f1f5f8; }
+code { font: .87em/1.55 Consolas, "Liberation Mono", monospace; }
+code span.co { color: #406579; }
+p code, li code, td code { background: #eff3f6; border-radius: .2em; padding: .09em .22em; }
+pre { background: #f3f6f9; padding: 1em; border-radius: .4rem; }
+pre, pre.sourceCode, pre > code.sourceCode { white-space: pre-wrap; overflow-wrap: anywhere; }
+pre > code.sourceCode > span { display: inline; padding: 0; text-indent: 0; }
+div.sourceCode { margin: 1.25em auto; }
+nav { font-size: .9rem; }
+nav h2 { margin: 0 0 1.25rem; font-size: .85rem; letter-spacing: .1em; text-transform: uppercase; }
+nav ul { list-style: none; padding: 0; }
+nav > ul > li { font-weight: 650; margin: .9em 0; }
+nav ul ul { font-weight: 400; padding-left: 1em; }
+nav a { display: block; text-decoration: none; line-height: 1.4; padding-block: .14em; }
+
+@media screen and (min-width: 64rem) {
+  body { margin-left: var(--rail); }
+  nav#TOC {
+    position: fixed; inset: 0 auto 0 0; box-sizing: border-box;
+    width: var(--rail); padding: 2rem 1.55rem; overflow: auto;
+    background: var(--ink); color: #f5ca79;
+  }
+  nav a { color: white; }
+  nav ul ul a { color: #d2dce6; }
+  nav a:hover, nav a:focus-visible { color: #f5ca79; text-decoration: underline; }
+}
+
+@media screen and (max-width: 63.99rem) {
+  body { padding-top: 0; font-size: 1.05rem; }
+  nav#TOC { background: var(--paper); padding: 1rem; max-height: 45vh; overflow: auto; }
+  body > button {
+    display: flex; justify-content: space-between; align-items: center;
+    position: sticky; top: 0; z-index: 2; width: 100%; height: 3rem; border: 0;
+    background: var(--ink); color: white; padding-inline: 1rem; cursor: pointer;
+    font: 600 .94rem var(--sans);
+  }
+  button::after { content: "☰"; color: #f5ca79; }
+  button[aria-expanded=true]::after { content: "×"; font-size: 1.5rem; }
+  button ~ #TOC { display: none; }
+  button ~ #TOC.expanded {
+    display: block; position: fixed; inset: 3rem 0 auto; z-index: 1;
+    max-height: calc(90vh - 5rem); box-shadow: 0 8px 12px #17263824;
+  }
+  button ~ #TOC h2 { display: none; }
+  nav a { padding-block: .45em; }
+  h1, h2, h3, h4 { scroll-margin-top: 4rem; }
+  #cover { font-size: 2em; }
+  h1 { font-size: 1.9em; }
+  th, td { padding: .35em; }
+  pre { font-size: .92em; }
+}
+
+@page {
+  size: A4;
+  margin: 19mm 18mm;
+  @bottom-center { content: counter(page); font: 9pt var(--sans); color: #536375; }
+}
+
+@media print {
+  body { padding: 0; font-size: 11pt; line-height: 1.45; }
+  body > * { max-width: none; }
+  h1 { break-before: page; margin-top: 0; }
+  #cover { break-before: auto; margin-top: 20mm; padding-top: 13mm; font-size: 32pt; }
+  #cover + p { margin-bottom: 12mm; }
+  img[alt="Bitcoin"] { width: 43mm; margin-bottom: 14mm; }
+  nav { break-before: page; }
+  h1, h2, h3, h4 { break-after: avoid; }
+  h2 { margin-top: 1.35em; }
+  h3 { margin-top: 1em; }
+  pre, img, tr, blockquote, .sourceCode { break-inside: avoid; }
+  p, li { widows: 2; orphans: 2; }
+  #wallet-web-api { break-before: page; margin-top: 0; }
+  pre { font-size: 10.5pt; }
+  pre, pre.sourceCode, div.sourceCode { overflow: visible !important; }
+  img { max-height: 105mm; object-fit: contain; }
+  nav { columns: 2; column-gap: 2em; font-size: 10pt; }
+  nav h2 { column-span: all; }
+  nav li { break-inside: avoid; }
+  nav > ul { margin: 0; }
+  a { color: inherit; }
+}

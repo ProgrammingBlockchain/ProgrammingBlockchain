@@ -1,134 +1,49 @@
-# Web API/ Block Explorer {#web-api}
+## Web APIs and block explorers
 
-Block explorers, or more specifically the web APIs, usually provided by block explorers can get you started very quickly. You used `QBitNinja` already in this book, but many more exist.  
-A block explorer is a self-hosted or third-party hosted solution which provides you information about blocks, transactions and addresses in the chain.  
+A block explorer connects to a node, indexes blockchain data and lets you ask questions such as “Which outputs pay this script?” You can host the index yourself or ask a third party.
 
-![Explorer](../assets/Wallet-Explorer.png)
+![A wallet queries a web service connected to a node](../assets/Wallet-Explorer.png)
 
-A block explorer connects to a bitcoin node, indexes the data of the blockchain and exposes an easy to use API.
-Solutions include: `QBitNinja`, `Blockcypher`, `Smartbit`, `Electrum server`, `Insight`, `NBXplorer`.  
+A hosted service is convenient. It can also link the addresses you query, omit payments or give you stale information. A service that only watches for incoming payments has no need for your private keys.
 
-The advantages are:
+### Tracking a shop’s invoices
 
-* Better API than Bitcoin Core RPC,
-* Can handle more load,
-* Support large number of wallet, and can add them dynamically,
-* The client-server architecthure is fast.  
+In [HD wallets](../key_generation/bip_32.md) we gave the shop an extended public key. [NBXplorer](https://github.com/btcpayserver/NBXplorer) can track a branch of that wallet against your own node. Here’s how the pieces fit together.
 
-The disadvantages are:
+1. Register the receiving branch and the script type you use.
+2. Reserve an unused address for each invoice. Store the address and invoice ID together.
+3. Listen for payment notifications and reconcile them with the transaction history after a disconnect.
+4. Query the unspent outputs before preparing a payment.
+5. Have the signer review the destination, amount, change and fee in the [PSBT](../other_types_of_ownership/multi_sig.md). Record the signed transaction before broadcasting it.
 
-* If it is hosted by third party, and there is a contentious fork, you don't have the choice of which fork to follow,
-* Sometimes, their services are not enough to handle everything you need for a full wallet,
-* Non-existent privacy: the server knows everything about the clients. This doesn't apply to self-hosted type.
+The [NBXplorer API guide](https://github.com/btcpayserver/NBXplorer/blob/master/docs/API.md) covers the endpoints and the `NBXplorer.Client` package. Older editions used QBitNinja and Smartbit. The exercises in this edition run without those services.
 
-Different block explorers expose different APIs and features. For example most block explorers use HTTP web APIs, while Electrum uses [the Stratum](http://docs.electrum.org/en/latest/protocol.html) protocol. Block explorers never have the private keys of the wallet.  
+### Two payments, one coin
 
-With `QBitNinja`, it is difficult to track a wallet which always changes addresses, because you need to poll all the addresses belonging to the same wallet to detect any change. 
+Suppose two requests arrive at the same time. Both ask the index for unspent outputs, and both choose the same coin. Can we catch that before either payment reaches the signer?
 
-However, `Electrum` or `NBXplorer` and `SmartBit` exposes notifications via websockets or long polling so you don't need to poll all the addresses of the wallet.  
-`Insight` is not well maintained. `Blockcypher`, `QBitNinja` and `Smartbit` are third-party hosted. If you are interested in building a wallet such way take a look at nopara73's CodeProject article: [Build your own Bitcoin wallet with QBitNinja in C#](https://www.codeproject.com/Articles/1115639/Build-your-own-Bitcoin-wallet).  
-
-[NBxplorer](https://github.com/dgarage/NBXplorer/) has been created to have a very simple API, is self hostable, and tracks only what is needed for your wallet. 
-Contrary to `QBitNinja`, it relies on you having a full node, but it provides websocket notifications and an easy way to query the balances of a wallet. 
-
-NBXplorer is also multi crypto currency on a single server. As of October 2018, it supports Bitcoin, Litecoin, BCash, 
-BGold, Dash, Dogecoin, Dystem, Feathercoin, Groestlcoin, Monacoin, Polis, UFO, Viacoin and Zclassic.
-It integrates seamlessly with `NBitcoin`.
-
-To setup NBXplorer, you need a fully synced `bitcoind` node with default parameters.  
-Then clone and run [NBXplorer](https://github.com/dgarage/NBXplorer) with default parameters.
-
-Reference the `NBXplorer.Client` nuget package then you need to notify the `NBXplorer` to track the user wallet:
+Try it in our console app. We’ll use one in-memory collection to represent the coins reserved by this wallet.
 
 ```cs
-var network = new NBXplorerNetworkProvider(NetworkType.Mainnet).GetBTC();
-var userExtKey = new ExtKey();
-var userDerivationScheme = network.DerivationStrategyFactory.CreateDirectDerivationStrategy(userExtKey.Neuter(), new DerivationStrategyOptions()
-{
-	// Use non-segwit
-	Legacy = true
-});
-ExplorerClient client = new ExplorerClient(network);
-client.Track(userDerivationScheme);
+using NBitcoin;
+using System.Collections.Concurrent;
+
+var reserved = new ConcurrentDictionary<OutPoint, string>();
+var coin = new OutPoint(uint256.One, 0);
+
+Console.WriteLine(reserved.TryAdd(coin, "order-1")); // True
+Console.WriteLine(reserved.TryAdd(coin, "order-2")); // False
+Console.WriteLine(reserved[coin] == "order-1"); // True
 ```
 
-Change `NetworkType.Mainnet` if you want to use Testnet or Regtest.
+The second request must pick another coin or wait. This works only for callers sharing that collection. A service with multiple processes needs a durable, shared reservation, for example a database transaction with a unique constraint on the outpoint. Reserve all the inputs for a payment together.
 
-If you want a new unused address:
+What happens if the connection drops just after you send a signed transaction? The node might have accepted it. Look up the saved transaction ID and reconcile the wallet’s state before releasing the reservation or building a replacement. Blindly creating another payment with different inputs could pay the same invoice twice.
 
-```cs
-Console.WriteLine(client.GetUnused(userDerivationScheme, DerivationFeature.Deposit).Address);
-```
+**Exercise** Make both requests refer to the same order. How would you return the existing result to a caller who retried after a timeout?
 
-Then you can query the UTXOs of your user and spend them the following way:
+<!-- navigation -->
 
-```cs
-var utxos = client.GetUTXOs(userDerivationScheme, null, false);
-```
+---
 
-If you want to spend those UTXOs:
-
-```cs
-var coins = utxos.GetUnspentCoins();
-var keys = utxos.GetKeys(userExtKey);
-TransactionBuilder builder = Network.Main.CreateTransaction();
-builder.AddCoins(coins);
-builder.AddKeys(keys);
-builder.Send(new Key(), Money.Coins(0.5m));
-builder.SetChange(changeAddress.ScriptPubKey);
-
-// Set the fee rate
-var fallbackFeeRate = new FeeRate(Money.Satoshis(100), 1);
-var feeRate = tester.Client.GetFeeRate(1, fallbackFeeRate).FeeRate;
-builder.SendEstimatedFees(feeRate);
-/////
-
-var tx = builder.BuildTransaction(true);
-Console.WriteLine(client.Broadcast(tx));
-```
-
-A problem with this solution is that if you call this code twice at the exact same time, you will likely broadcast two transactions spending the same coins, resulting in one of the transaction getting dropped.
-
-To prevent this problem, you need to make sure to not spend twice the same coins.
-
-A way to solve the problem is by simply retrying:
-
-```cs
-while(true)
-{    
-    var coins = utxos.GetUnspentCoins();
-    var keys = utxos.GetKeys(userExtKey);
-    TransactionBuilder builder = Network.Main.CreateTransactionBuilder();
-    builder.AddCoins(coins);
-    builder.AddKeys(keys);
-    builder.Send(new Key(), Money.Coins(0.5m));
-    builder.SetChange(changeAddress.ScriptPubKey);
-
-    // Set the fee rate
-    var fallbackFeeRate = new FeeRate(Money.Satoshis(100), 1);
-    var feeRate = tester.Client.GetFeeRate(1, fallbackFeeRate).FeeRate;
-    builder.SendEstimatedFees(feeRate);
-    /////
-
-    var tx = builder.BuildTransaction(true);
-    var result = client.Broadcast(tx);
-    if(result.Success)
-    {
-        Console.WriteLine("Success!");
-        break;
-    }
-    else if(result.RPCCode.HasValue && result.RPCCode.Value == RPCErrorCode.RPC_TRANSACTION_REJECTED)
-    {
-        Console.WriteLine("We probably got a conflict, let's try again!");
-        continue;
-    }
-    else
-    {
-        Console.WriteLine($"Something is really wrong {result.RPCCode} {result.RPCCodeMessage} {result.RPCMessage}");
-        // Do something!!!
-    }
-}
-```
-
-Another common way is to have a global list of already used outpoint that you can check against.  
-
+[← Previous](spv-node.md) · [Contents](../SUMMARY.md) · [Home →](../README.md)

@@ -1,54 +1,47 @@
-## Project Setup {#project-setup}
+## Project setup
 
-Before we begin with the instruction, we should describe how we expect your projects to be set up.
+Open a terminal and run `dotnet --version`. With the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) installed you should see `10.0.x`. If the command is missing, check that you installed the SDK and reopen the terminal.
 
-1.  Create a new Console Application Project in Visual Studio (.NET 4.5.2 or higher)
-2.  Right click on the project in Solution Explorer and select “Manage NuGet Packages…”
-3.  Search for “**NBitcoin”** and install it (or NBitcoin.Mono on MAC and Linux.)
-![](../assets/nuget.png)  
+### Create the console app
 
-> **Tip:** If you are on MAC or Linux and reference NBitcoin instead of NBitcoin.Mono you will be missing some classes.  
+Run these commands in a folder where you keep your projects. They’re the same on Windows, macOS and Linux.
 
-NBitcoin is the .NET Bitcoin library, it is open-source and maintained by Nicolas Dorier, the main author of this book.
-This library should always be included if you do anything Bitcoin related in C#.  
-NBitcoin supports cross-platform applications.  
-
-## How to debug into NBitcoin source code (optional)  
-
-NBitcoin lets you debug into its code to make your life easier. For this feature to work make sure you have source server support enabled in Visual Studio (Tools/Options -> Debugging/General -> Enable source server support).   
-![](../assets/visualstudio_enablesourceserversupport.png)  
-
-Now, if you step into NBitcoin's code, the source code will be automatically fetched from GitHub, and appear in the Visual Studio Debugger.  
-
-# How to use in .NET Core
-
-If you want to use .NET Core, first install .NET Core [as documented here](https://www.microsoft.com/net/core#windowsvs2017).
-
-Then:
+```sh
+dotnet new console -n BitcoinLab -f net10.0
+cd BitcoinLab
+dotnet package add NBitcoin --version 10.0.26
 ```
-mkdir MyProject
-cd MyProject
-dotnet new console
-dotnet add package NBitcoin
-dotnet restore
-```
-Then edit your Program.cs:
-```
-using System;
+
+[NBitcoin](https://github.com/MetacoSA/NBitcoin) is the Bitcoin library that Nicolas Dorier, one of the authors of this book, wrote in C#. We’ve pinned the [NuGet package](https://www.nuget.org/packages/NBitcoin/10.0.26) so you can run the examples with the version we used.
+
+### Make your first address
+
+Open `BitcoinLab` in your editor. Replace everything in `Program.cs` with the following code and save it.
+
+```cs
 using NBitcoin;
 
-namespace _125350929
-{
-    class Program
-    {
-        static void Main(string[] args)
-        {
-            Console.WriteLine("Hello World! " + new Key().GetWif(Network.Main));
-        }
-    }
-}
+var key = new Key();
+var address = key.PubKey.GetAddress(ScriptPubKeyType.Segwit, Network.RegTest);
+Console.WriteLine(address);
 ```
-You can then run with
-```
+
+From the directory containing `BitcoinLab.csproj`, run the app.
+
+```sh
 dotnet run
 ```
+
+You should see an address beginning with `bcrt1q`. Run it again. The prefix stays the same, but the rest changes because `new Key()` generates a fresh private key each time. The program only prints the address.
+
+`Network.RegTest` selects Bitcoin’s local testing network. Generating an address doesn’t contact a node or save the key. Keep these examples separate from any wallet you use.
+
+### Following the code
+
+Start each lesson with an empty `Program.cs`. Copy the first C# block, including the `using` lines, then append the other C# blocks in order. Run `dotnet run` after saving. Addresses and transaction IDs made with random keys will differ from the ones in the book.
+
+<!-- navigation -->
+
+---
+
+[← Previous](pre-requisites.md) · [Contents](../SUMMARY.md) · [Next →](../bitcoin_transfer/README.md)

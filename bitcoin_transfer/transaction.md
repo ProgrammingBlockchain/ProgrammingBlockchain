@@ -1,191 +1,103 @@
-## Transaction {#transaction}
+## Transaction
 
-> ([Mastering Bitcoin](https://github.com/bitcoinbook/bitcoinbook/)) Transactions are the most important part of the bitcoin system. Everything else in bitcoin is designed to ensure that transactions can be created, propagated on the network, validated, and finally added to the global ledger of transactions (the blockchain). Transactions are data structures that encode the transfer of value between participants in the bitcoin system. Each transaction is a public entry in bitcoin’s blockchain, the global double-entry bookkeeping ledger.
+Suppose Alice pays you and you later pay Bob. Your wallet uses an **output** of Alice’s transaction as an **input** to yours. The same payment appears on different sides of the two transactions.
 
-A transaction may have no recipient, or it may have several. **The same can be said for senders!** On the Blockchain, the sender and recipient are always abstracted with a ScriptPubKey, as we demonstrated in previous chapters.  
+| Transaction | Input | Output |
+| --- | --- | --- |
+| Alice pays you | Points to a coin Alice can spend | Locks a coin to your key |
+| You pay Bob | Points to the output Alice created for you | Locks a new coin to Bob’s key |
 
-If you use Bitcoin Core your Transactions tab will show the transaction, like this:
+A transaction can have many inputs and many outputs. Each `TxIn` represents one input and each `TxOut` represents one output. An output can be spent only once, in full. If you owe Bob less than the coin is worth, you can create a second output to return **change** to yourself.
 
-![](../assets/BitcoinCoreTransaction.png)  
+### Read a transaction
 
-For now we are interested in the **Transaction ID**. In this case, it is ```f13dc48fb035bbf0a6e989a26b3ecb57b84f85e0836e777d6edf60d87a4a2d94```  
+Bitcoin Core shows a payment like this.
 
-> **Note:** The Transaction ID is defined by SHA256(SHA256(txbytes))
+![Bitcoin Core transaction details](../assets/BitcoinCoreTransaction.png)
 
-> **Note:** Do NOT use the Transaction ID to handle unconfirmed transactions. The Transaction ID can be manipulated before it is confirmed. This is known as “Transaction Malleability.”
-
-You can review the transaction on a block explorer like Blockchain.info: https://blockchain.info/tx/f13dc48fb035bbf0a6e989a26b3ecb57b84f85e0836e777d6edf60d87a4a2d94 
-But as a developer you will probably want a service that is easier to query and parse.  
-As a C# developer and an NBitcoin user Nicolas Dorier's [QBit Ninja](http://docs.qbitninja.apiary.io/) will definitely be your best choice. It is an open source web service API to query the blockchain and for tracking wallets.  
-QBit Ninja depends on [NBitcoin.Indexer](https://github.com/MetacoSA/NBitcoin.Indexer) which relies on Microsoft Azure Storage. C# developers are expected to use the [NuGet client package](http://www.nuget.org/packages/QBitninja.Client) instead of developing a wrapper around this API.  
-
-If you go to http://api.qbit.ninja/transactions/f13dc48fb035bbf0a6e989a26b3ecb57b84f85e0836e777d6edf60d87a4a2d94 you will see the raw bytes of your transaction.  
-
-![](../assets/RawTx.png)  
-
-You can parse the transaction from hex with the following code:  
+What does the underlying data look like? We can inspect a real transaction without installing a block explorer or downloading the blockchain. NBitcoin ships with Bitcoin’s first block, the **genesis block**.
 
 ```cs
-Transaction tx = Transaction.Parse("0100000...", Network.Main);
+using NBitcoin;
+
+var network = Network.Main;
+var transaction = network.GetGenesis().Transactions[0];
+Console.WriteLine(transaction.GetHash());
+Console.WriteLine(transaction.IsCoinBase); // True
+Console.WriteLine(transaction.Inputs.Count); // 1
+Console.WriteLine(transaction.Outputs.Count); // 1
 ```
 
-Quickly close the tab, before it scares you away, QBit Ninja queries the API and parses the information so go ahead and install **QBitNinja.Client** NuGet package.  
+The first line is the transaction ID, or **txid**. You should get the same result every time.
 
-![](../assets/QBitNuGet.png)  
-and using it.
-```cs
-using QBitNinja.Client;
-using QBitNinja.Client.Models;
+```text
+4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b
 ```
 
-Query the transaction by id:
+The txid comes from hashing the serialized transaction twice with SHA-256, excluding any [SegWit witness data](https://bips.dev/141/). Try serializing the transaction and reading it back.
 
 ```cs
-// Create a client
-QBitNinjaClient client = new QBitNinjaClient(Network.Main);
-// Parse transaction id to NBitcoin.uint256 so the client can eat it
-var transactionId = uint256.Parse("f13dc48fb035bbf0a6e989a26b3ecb57b84f85e0836e777d6edf60d87a4a2d94");
-// Query the transaction
-GetTransactionResponse transactionResponse = client.GetTransaction(transactionId).Result;
-```  
-
-The type of **transactionResponse** is **GetTransactionResponse**. It lives under QBitNinja.Client.Models namespace. You can get **NBitcoin.Transaction** type from it:  
-
-```cs
-NBitcoin.Transaction transaction = transactionResponse.Transaction;
-```  
- 
-Let's see an example getting back the transaction id with both classes:  
-
-```cs
-Console.WriteLine(transactionResponse.TransactionId); // f13dc48fb035bbf0a6e989a26b3ecb57b84f85e0836e777d6edf60d87a4a2d94
-Console.WriteLine(transaction.GetHash()); // f13dc48fb035bbf0a6e989a26b3ecb57b84f85e0836e777d6edf60d87a4a2d94
-```  
-
-**GetTransactionResponse** has additional information about the transaction like the value and scriptPubKey of the inputs being spent in the transaction.
-
-The relevant parts for now are the **inputs** and **outputs**.  
-You can see there is only one output in our transaction. `13.19683492` bitcoins are sent to that ScriptPubKey.
-
-```cs
-List<ICoin> receivedCoins = transactionResponse.ReceivedCoins;
-foreach (var coin in receivedCoins)
-{
-    Money amount = (Money) coin.Amount;
-
-    Console.WriteLine(amount.ToDecimal(MoneyUnit.BTC));
-    var paymentScript = coin.TxOut.ScriptPubKey;
-    Console.WriteLine(paymentScript);  // It's the ScriptPubKey
-    var address = paymentScript.GetDestinationAddress(Network.Main);
-    Console.WriteLine(address); // 1HfbwN6Lvma9eDsv7mdwp529tgiyfNr7jc
-    Console.WriteLine();
-}
-```  
-
-We have written out some information about the RECEIVED COINS using QBitNinja's GetTransactionResponse class.
-**Exercise**: Write out the same information about the SPENT COINS using QBitNinja's GetTransactionResponse class!  
-
-Let's see how we can get the same information about the RECEIVED COINS using NBitcoin's Transaction class.
-
-```cs
-var outputs = transaction.Outputs;
-foreach (TxOut output in outputs)
-{
-    Money amount = output.Value;
-
-    Console.WriteLine(amount.ToDecimal(MoneyUnit.BTC));
-    var paymentScript = output.ScriptPubKey;
-    Console.WriteLine(paymentScript);  // It's the ScriptPubKey
-    var address = paymentScript.GetDestinationAddress(Network.Main);
-    Console.WriteLine(address);
-    Console.WriteLine();
-}
-```  
-
-Now let's examine the **inputs**. If you look at them you will notice a previous output is referenced. Each input shows you which previous out has been spent in order to fund this transaction.
-
-```cs
-var inputs = transaction.Inputs;
-foreach (TxIn input in inputs)
-{
-    OutPoint previousOutpoint = input.PrevOut;
-    Console.WriteLine(previousOutpoint.Hash); // hash of prev tx
-    Console.WriteLine(previousOutpoint.N); // idx of out from prev tx, that has been spent in the current tx
-    Console.WriteLine();
-}
-```  
-
-The terms **TxOut**, **Output** and **out** are synonymous.  
-Not to be confused with **OutPoint**, but more on this later.
-
-In summary, the TxOut represents an amount of bitcoin and a **ScriptPubKey**. (Recipient)  
-
-![](../assets/TxOut.png)  
-As illustration let's create a txout with 21 bitcoin from the first ScriptPubKey in our current transaction:  
-
-```cs  
-Money twentyOneBtc = new Money(21, MoneyUnit.BTC);
-var scriptPubKey = transaction.Outputs[0].ScriptPubKey;
-TxOut txOut = transaction.Outputs.CreateNewTxOut(twentyOneBtc, scriptPubKey);
-```  
-
-Every **TxOut** is uniquely addressed at the blockchain level by the ID of the transaction which include it and its index inside it. We call such reference an **Outpoint**.  
-
-![](../assets/OutPoint.png)
-
-For example, the **Outpoint** of the **TxOut** with 13.19683492 BTC in our transaction is (f13dc48fb035bbf0a6e989a26b3ecb57b84f85e0836e777d6edf60d87a4a2d94, 0).  
-
-```cs
-OutPoint firstOutPoint = receivedCoins[0].Outpoint;
-Console.WriteLine(firstOutPoint.Hash); // f13dc48fb035bbf0a6e989a26b3ecb57b84f85e0836e777d6edf60d87a4a2d94
-Console.WriteLine(firstOutPoint.N); // 0
-```  
-
-Now let’s take a closer look at the inputs (aka **TxIn**) of the transaction:  
-
-![](../assets/TxIn.png)
-
-The **TxIn** is composed of the **Outpoint** of the **TxOut** being spent and of the **ScriptSig** (we can see the ScriptSig as the “Proof of Ownership”). In our transaction there are actually 9 inputs.  
-
-```cs
-Console.WriteLine(transaction.Inputs.Count); // 9
-```  
-
-With the previous outpoint's transaction ID we can review the information associated with that transaction.  
-```cs
-OutPoint firstPreviousOutPoint = transaction.Inputs[0].PrevOut;
-var firstPreviousTransaction = client.GetTransaction(firstPreviousOutPoint.Hash).Result.Transaction;
-Console.WriteLine(firstPreviousTransaction.IsCoinBase); // False
-```  
-
-We could continue to trace the transaction IDs back in this manner until we reach a **coinbase transaction**, the transaction including the newly mined coin by a miner.  
-**Exercise:** Follow the first input of this transaction and its ancestors until you find a coinbase transaction.
-Hint: There are many steps so it might take a minute or two, but be patient!
-Yes, you've guessed right, it is not the most efficient way to do this, but a good exercise.  
-
-In our example, the outputs were for a total of 13.19**68**3492 BTC.  
-
-```cs
-Money spentAmount = Money.Zero;
-var spentCoins = transactionResponse.SpentCoins;
-
-foreach (var spentCoin in spentCoins)
-{
-    spentAmount = (Money)spentCoin.Amount.Add(spentAmount);
-}
-Console.WriteLine(spentAmount.ToDecimal(MoneyUnit.BTC)); // 13.19703492
-```  
-
-In this transaction 13.19**70**3492 BTC were received.  
-
-**Exercise:** Get the total received amount, as I have done with the spent amount.
-
-That means 0.0002 BTC (or 13.19**70**3492 - 13.19**68**3492) is not accounted for! The difference between the inputs and outputs are called **Transaction Fees** or **Miner’s Fees**. This is the money that the miner collects for including a given transaction in a block.  
-
-```cs
-var fee = transaction.GetFee(spentCoins.ToArray());
-Console.WriteLine(fee);
+string hex = transaction.ToHex();
+var copy = Transaction.Parse(hex, network);
+Console.WriteLine(copy.GetHash() == transaction.GetHash()); // True
 ```
 
-You should note that a **coinbase transaction** is the only transaction where the total output value is larger than the total input value. This effectively corresponds to coin creation. So by definition there is no fee in a coinbase transaction. The coinbase transaction is the first transaction of every block.
-The consensus rules enforce that the sum of output's value in the coinbase transaction does not exceed the mining reward (the subsidy plus the sum of transaction fees in the block).
+### Output and outpoint
+
+![A TxOut contains a value and a scriptPubKey](../assets/TxOut.png)
+
+A `TxOut` holds an amount and a script that specifies how the output can be spent.
+
+```cs
+TxOut output = transaction.Outputs[0];
+Console.WriteLine(output.Value.Satoshi); // 5000000000
+Console.WriteLine(output.ScriptPubKey);
+Console.WriteLine(output.ScriptPubKey.GetDestinationAddress(network) == null); // True
+```
+
+That’s 50 BTC. This script contains a public key followed by `OP_CHECKSIG`. We’ll look at [pay to public key](../other_types_of_ownership/p2pk[h]_pay_to_public_key_[hash].md) later. The genesis reward is a special case and can’t be spent.
+
+![An OutPoint identifies an output by transaction ID and index](../assets/OutPoint.png)
+
+An **outpoint** tells us *which* output we mean. It pairs the transaction ID with the output’s zero-based position. Even if two outputs pay the same amount to the same address, their indices distinguish them.
+
+```cs
+var outpoint = new OutPoint(transaction.GetHash(), 0);
+Console.WriteLine(outpoint.Hash);
+Console.WriteLine(outpoint.N); // 0
+```
+
+### Input
+
+![A TxIn refers to a previous output](../assets/TxIn.png)
+
+An ordinary `TxIn` points to a previous output through `PrevOut`. To find the amount being spent, look up that output. The input itself doesn’t contain the amount.
+
+So where did the first transaction get its coins?
+
+```cs
+TxIn input = transaction.Inputs[0];
+Console.WriteLine(input.PrevOut.IsNull); // True
+```
+
+The first transaction in each block is a **coinbase transaction**. Its special input has no previous output. The miner can claim up to the block subsidy plus the fees from the block’s other transactions.
+
+### Where’s the fee?
+
+For an ordinary transaction, add up the values of the previous outputs it spends and subtract the values of the new outputs it creates. The difference is the **transaction fee**. There’s no separate fee field.
+
+Take the original [transaction from the book](https://mempool.space/tx/f13dc48fb035bbf0a6e989a26b3ecb57b84f85e0836e777d6edf60d87a4a2d94). Its nine inputs spent 13.19703492 BTC in total. Its one output paid 13.19683492 BTC.
+
+```cs
+var spent = Money.Coins(13.19703492m);
+var paid = Money.Coins(13.19683492m);
+Console.WriteLine((spent - paid).Satoshi); // 20000
+```
+
+**Exercise** Suppose the transaction paid a second output of 15,000 satoshis without changing anything else. How much would the miner collect from it? In [Spend your coin](spend_your_coin.md) we’ll have NBitcoin calculate the fee from the actual outputs.
+
+<!-- navigation -->
+
+---
+
+[← Previous](private_key.md) · [Contents](../SUMMARY.md) · [Next →](blockchain.md)

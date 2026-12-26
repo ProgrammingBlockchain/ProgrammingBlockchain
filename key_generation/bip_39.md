@@ -1,27 +1,41 @@
-## Mnemonic Code for HD Keys (BIP39) {#mnemonic-code-for-hd-keys-bip39}
+## Mnemonic words (BIP 39)
 
-As you have seen, generating HD keys is easy. However, what if we want an easy way to transmit such a key by telephone or hand writing?
+An extended key is a bit of a nuisance to copy by hand. [BIP 39](https://bips.dev/39/) describes how wallets can encode randomness and a checksum as a list of words called a **mnemonic**.
 
-Cold wallets like Trezor, generate the HD Keys from a sentence that can easily be written down. They call such a sentence “the seed” or “mnemonic”. And it can eventually be protected by a password or a PIN.
-![](../assets/Trezor.png)
+![A hardware wallet](../assets/Trezor.png)
 
-The language that you use to generate your 'easy to write' sentence is called a **Wordlist**.
-
-![](../assets/RootKey.png)
-```cs
-Mnemonic mnemo = new Mnemonic(Wordlist.English, WordCount.Twelve);
-ExtKey hdRoot = mnemo.DeriveExtKey("my password");
-Console.WriteLine(mnemo);
-```
-
-```minute put grant neglect anxiety case globe win famous correct turn link```
-
-Now, if you have the mnemonic and the password, you can recover the **hdRoot** key.
+The list of possible words is a **wordlist**. Let’s generate twelve words in English. Keep them in memory for this exercise.
 
 ```cs
-mnemo = new Mnemonic("minute put grant neglect anxiety case globe win famous correct turn link",
-                Wordlist.English);
-hdRoot = mnemo.DeriveExtKey("my password");
+using NBitcoin;
+
+var words = new Mnemonic(Wordlist.English, WordCount.Twelve);
+var root = words.DeriveExtKey("practice only");
 ```
 
-Currently supported languages for **wordlist** are, English, Japanese, Spanish, Chinese (simplified and traditional).
+![The mnemonic and optional passphrase determine the wallet root](../assets/RootKey.png)
+
+The mnemonic and an optional passphrase produce the **seed** used to derive the wallet root. Let’s simulate restoring our practice wallet from the same words.
+
+```cs
+var restored = new Mnemonic(words.ToString(), Wordlist.English);
+var sameRoot = restored.DeriveExtKey("practice only");
+Console.WriteLine(root.Neuter() == sameRoot.Neuter()); // True
+```
+
+What if you leave out the passphrase?
+
+```cs
+var otherRoot = restored.DeriveExtKey("");
+Console.WriteLine(root.Neuter() == otherRoot.Neuter()); // False
+```
+
+You get a different wallet without an error. Even a small typo in the passphrase can make a wallet look empty. A device PIN unlocks a device and plays a different role from a BIP 39 passphrase.
+
+**Exercise** Derive the first receiving address from `root`, `sameRoot` and `otherRoot` using the same path. Which two should match?
+
+<!-- navigation -->
+
+---
+
+[← Previous](bip_32.md) · [Contents](../SUMMARY.md) · [Next →](stealth_address.md)
