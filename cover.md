@@ -8,7 +8,7 @@
 
 **Bill Strait** · Founder of Billd Labs
 
-**[nopara73](https://adamficsor.com/)** · Just a geek
+**[nopara73](https://adamficsor.com/)** · Creator of Wasabi Wallet
 
 Examples revised for .NET 10 and NBitcoin 10.0.26.
 
