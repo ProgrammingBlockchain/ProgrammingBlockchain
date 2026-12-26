@@ -1,37 +1,43 @@
-## Private key {#private-key}
+## Private key
 
-Private keys are often represented in Base58Check called a **Bitcoin Secret** (also known as **Wallet Import Format** or simply **WIF**), like Bitcoin Addresses.  
+How does one wallet hand a private key to another? One format you’ll encounter in older wallets is **Wallet Import Format** (WIF). NBitcoin calls this representation a `BitcoinSecret`.
 
-![](../assets/BitcoinSecret.png)  
+![A private key encoded as a BitcoinSecret](../assets/BitcoinSecret.png)
 
-```cs  
-Key privateKey = new Key(); // generate a random private key
-BitcoinSecret mainNetPrivateKey = privateKey.GetBitcoinSecret(Network.Main);  // generate our Bitcoin secret(also known as Wallet Import Format or simply WIF) from our private key for the mainnet
-BitcoinSecret testNetPrivateKey = privateKey.GetBitcoinSecret(Network.TestNet);  // generate our Bitcoin secret(also known as Wallet Import Format or simply WIF) from our private key for the testnet
-Console.WriteLine(mainNetPrivateKey); // L5B67zvrndS5c71EjkrTJZ99UaoVbMUAK58GKdQUfYCpAa6jypvn
-Console.WriteLine(testNetPrivateKey); // cVY5auviDh8LmYUW8AfafseD6p6uFoZrP7GjS3rzAerpRKE9Wmuz
+WIF uses Base58Check to encode the key, a network prefix and, for compressed public keys, a marker. Anyone who can read the string can use the key. Keep it out of logs, screenshots and source control.
 
-bool WifIsBitcoinSecret = mainNetPrivateKey == privateKey.GetWif(Network.Main);
-Console.WriteLine(WifIsBitcoinSecret); // True
-```  
-
-Note that it is easy to go from **BitcoinSecret** to private **Key**. On the other hand, it is impossible to go from a Bitcoin Address to Public Key because the Bitcoin Address contains a hash of the Public Key, not the Public Key itself.  
-Process this information by examining the similarities between these two codeblocks:  
+Let’s export a throwaway key and import it again, entirely in memory.
 
 ```cs
-Key privateKey = new Key(); // generate a random private key
-BitcoinSecret bitcoinSecret = privateKey.GetWif(Network.Main); // L5B67zvrndS5c71EjkrTJZ99UaoVbMUAK58GKdQUfYCpAa6jypvn
-Key samePrivateKey = bitcoinSecret.PrivateKey;
-Console.WriteLine(samePrivateKey == privateKey); // True
-```  
+using NBitcoin;
+
+var privateKey = new Key();
+BitcoinSecret secret = privateKey.GetWif(Network.RegTest);
+string wif = secret.ToString();
+
+var imported = new BitcoinSecret(wif, Network.RegTest);
+Key samePrivateKey = imported.PrivateKey;
+Console.WriteLine(samePrivateKey.PubKey == privateKey.PubKey); // True
+```
+
+### Can you do the same thing with an address?
+
+Take a legacy P2PKH address and see how much of the original key we can get back.
 
 ```cs
-PubKey publicKey = privateKey.PubKey;
-BitcoinAddress bitcoinAddress = publicKey.GetAddress(ScriptPubKeyType.Legacy, Network.Main); // 1PUYsjwfNmX64wS368ZR5FMouTtUmvtmTY
-//PubKey samePublicKey = bitcoinAddress.ItIsNotPossible;
-```  
+var publicKey = privateKey.PubKey;
+var address = publicKey.GetAddress(ScriptPubKeyType.Legacy, Network.RegTest);
+var parsed = BitcoinAddress.Create(address.ToString(), Network.RegTest);
+Console.WriteLine(publicKey.Hash.Equals(parsed.ScriptPubKey.GetDestination())); // True
+Console.WriteLine(parsed.ScriptPubKey.GetDestinationPublicKeys().Length); // 0
+```
 
-### Exercise:
-1. Generate a private key on the mainnet and note it.
-2. Get the corresponding address.
-3. Send bitcoins to it. More than what you can afford to lose, so it will keep you focused and motivated to get them back during the following lessons.
+The address gives us the **hash** of the public key. The full public key only appears in the usual P2PKH spend when the owner supplies it alongside the signature. This is why you can give out an address while keeping the WIF secret.
+
+**Exercise** Make a second `Key` and compare its public key hash with the destination above. Which key could you use to spend an output paying to `address`? We’ll try this with practice coins in [Spend your coin](spend_your_coin.md).
+
+<!-- navigation -->
+
+---
+
+[← Previous](payment_script.md) · [Contents](../SUMMARY.md) · [Next →](transaction.md)

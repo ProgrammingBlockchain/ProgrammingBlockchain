@@ -1,4 +1,4 @@
-# Second (Community) Edition {#second-community-edition}
+## Second (Community) Edition
 
 ([nopara73](https://adamficsor.com/)) I first heard about Bitcoin in 2013. At the time people were constantly talking about the infinite opportunities for software developers in the space, but I got none of that. Every time I tried to build something, I bumped into walls, countless missing building blocks and I found myself doing endless work that was needed to be done before I could even start working on my ideas.  
 
@@ -11,3 +11,9 @@ This move resulted in the Second Edition of the book that you are reading right 
 Oh, yes... about the book... Compared to the first edition, I have updated it by introducing Nicolas' latest works, fixed a bunch of typos, and left just as many, zoomed into parts of it and expanded upon them in order to make it understandable by mere mortals like me and last but not least I ported all of it to GitHub, so now the community itself can get involved in the development and maintenance of the book.  
 
 If I had to describe the book in one sentence it would be this one: **Let's not talk Bitcoin, let's do Bitcoin!**
+
+<!-- navigation -->
+
+---
+
+[← Previous](foreword.md) · [Contents](SUMMARY.md) · [Next →](introduction/README.md)

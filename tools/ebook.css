@@ -1,0 +1,10 @@
+body { line-height: 1.5; margin: 5%; }
+h1, h2, h3 { font-family: sans-serif; line-height: 1.25; break-after: avoid; }
+h1 { border-top: .15em solid #a6660d; padding-top: .5em; }
+img[alt="Bitcoin"] { width: 35%; }
+img { max-width: 100%; height: auto; }
+p > img:only-child { display: block; margin: 1em auto; }
+pre, pre.sourceCode, pre > code.sourceCode > span { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
+code { font-size: .85em; }
+blockquote { margin: 1em 0; border-left: .2em solid #d7b471; padding-left: 1em; }
+td, th { border-bottom: 1px solid #aaa; padding: .25em; text-align: left; vertical-align: top; }

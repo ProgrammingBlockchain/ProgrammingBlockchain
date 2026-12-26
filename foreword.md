@@ -1,6 +1,6 @@
-# Foreword {#foreword}
+# Foreword
 
-An extract in _Fountain Head_ by Ayn Rand resonated with me.
+An extract in _The Fountainhead_ by Ayn Rand resonated with me.
 
 
 > Gail Wynand, the powerful puppet master of the world, and Howard Roark, the protagonist building architect discussed together. Gail finds a strange relief when he is with Roark, not knowing where it comes from, he questions him.  
@@ -26,3 +26,9 @@ This book will take you from basic to advanced use of the Blockchain. It will no
 > Satoshi Nakamoto once described Bitcoin as “boring grey in colour.”
 
 While programming to an API can assist in getting an application up quickly, the developer is limited to innovations that can take place against the API. By fully understanding the Blockchain, the developer is empowered to unleash its full potential.
+
+<!-- navigation -->
+
+---
+
+[← Previous](cover.md) · [Contents](SUMMARY.md) · [Next →](second_communitry_edition.md)

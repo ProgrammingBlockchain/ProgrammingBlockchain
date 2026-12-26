@@ -1,0 +1,26 @@
+<script>
+  // The book and links also work with scripting disabled.
+  const toc = document.querySelector('#TOC');
+  const mobile = matchMedia('(max-width: 63.99rem)');
+  const button = document.createElement('button');
+  button.textContent = 'Contents';
+  button.setAttribute('aria-controls', 'TOC');
+  document.body.prepend(button);
+  document.getElementById('foreword').before(toc);
+
+  function expand(open) {
+    button.setAttribute('aria-expanded', String(open));
+    toc.classList.toggle('expanded', open);
+  }
+  expand(false);
+  button.onclick = () => expand(!toc.classList.contains('expanded'));
+  toc.addEventListener('click', event => {
+    if (event.target.closest('a')) expand(false);
+  });
+  document.addEventListener('keydown', event => {
+    if (mobile.matches && event.key === 'Escape' && toc.classList.contains('expanded')) {
+      expand(false);
+      button.focus();
+    }
+  });
+</script>

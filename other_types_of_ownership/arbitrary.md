@@ -1,95 +1,67 @@
-## Arbitrary {#arbitrary}
+## Custom scripts
 
-From Bitcoin 0.10, the **RedeemScript** can be arbitrary, which means that with the script language of Bitcoin, you can create your own definition of what “ownership” means.
+Who gets to spend a coin? A script can offer more than one answer. Let’s make a toy redeem script with two branches. One asks for the answer to a puzzle, the other for a signature.
 
-For example, I can give money to whoever knows either my date of birth (dd/mm/yyyy) serialized in UTF-8 or the private key of **1KF8kUVHK42XzgcmJF4Lxz4wcL5WDL97PB**.
-
-The details of the script language are out of scope. You can easily find the documentation on various websites. The Bitcoin script language is a stack based language so everyone having done some assembler should be able to read it.  
-
-> **Note:** ([nopara73](https://github.com/nopara73)) I find [Davide De Rosa's tutorial](http://davidederosa.com/basic-blockchain-programming/bitcoin-script-language-part-one/) as the most enjoyable one.
-
-So first, let’s build the **RedeemScript**,  
-
-> **Note:** For this code to work right click **References** ->** Add Reference...** -> Find **System.Numerics**
+We’ll use a birthday as the answer, just like the original example. It’s easy to guess and the answer becomes public when someone spends the coin. Keep this experiment offline.
 
 ```cs
-BitcoinAddress address = BitcoinAddress.Create("1KF8kUVHK42XzgcmJF4Lxz4wcL5WDL97PB", Network.Main);
-var birth = Encoding.UTF8.GetBytes("18/07/1988");
-var birthHash = Hashes.DoubleSHA256(birth);
-Script redeemScript = new Script(
-    "OP_IF "
-        + "OP_HASH256 " + Op.GetPushOp(birthHash.ToBytes()) + " OP_EQUAL " +
-    "OP_ELSE "
-        + address.ScriptPubKey + " " +
-    "OP_ENDIF");
+using NBitcoin;
+using NBitcoin.Crypto;
+using System.Text;
+
+var network = Network.RegTest;
+var key = new Key();
+var answer = Encoding.UTF8.GetBytes("18/07/1988");
+var answerHash = Hashes.DoubleSHA256(answer);
+var redeemScript = new Script(
+    "OP_IF OP_HASH256 " + Op.GetPushOp(answerHash.ToBytes()) + " OP_EQUAL " +
+    "OP_ELSE " + key.PubKey.Hash.ScriptPubKey + " OP_ENDIF");
+Console.WriteLine(redeemScript);
 ```
 
-This **RedeemScript** means that there are 2 ways of spending such **ScriptCoin**: Either you know the data that gives **birthHash** (my birthdate) or you own the bitcoin address.
+The script reads a value from the stack to decide which branch to run. We’ll select `OP_IF` with `1` and `OP_ELSE` with `0`.
 
-Let’s say I sent money to such **redeemScript**:  
+### Make a practice output
 
-```cs
-var tx = Network.Main.CreateTransaction();
-tx.Outputs.Add(Money.Parse("0.0001"), redeemScript.Hash);
-ScriptCoin scriptCoin = tx.Outputs.AsCoins().First().ToScriptCoin(redeemScript);
-```  
-
-So let’s create a transaction that wants to spend such output:  
+Pay the hash of the redeem script and build a transaction that spends the resulting `ScriptCoin`.
 
 ```cs
-//Create spending transaction
-Transaction spending = Network.Main.CreateTransaction();
-spending.AddInput(new TxIn(new OutPoint(tx, 0)));
-```  
+var received = network.CreateTransaction();
+received.Outputs.Add(Money.Satoshis(10_000), redeemScript.Hash);
+var coin = received.Outputs.AsCoins().Single().ToScriptCoin(redeemScript);
 
-The first option is to know my birth date and to prove it in the **scriptSig**:  
+var spending = network.CreateTransaction();
+spending.Inputs.Add(new TxIn(coin.Outpoint));
+spending.Outputs.Add(Money.Satoshis(9_000), new Key().PubKey.Hash);
+var input = spending.Inputs.AsIndexedInputs().Single();
+var redeemBytes = Op.GetPushOp(redeemScript.ToBytes());
+```
 
-```cs
-////Option 1 : Spender knows my birthdate
-Op pushBirthdate = Op.GetPushOp(birth);
-Op selectIf = OpcodeType.OP_1; //go to if
-Op redeemBytes = Op.GetPushOp(redeemScript.ToBytes());
-Script scriptSig = new Script(pushBirthdate, selectIf, redeemBytes);
-spending.Inputs[0].ScriptSig = scriptSig;
-```  
+### Answer the puzzle
 
-You can see that in the **scriptSig** I push **OP_1** so I enter in the **OP_IF** of my **RedeemScript**.  
-Since there is no backed-in template, for creating such **scriptSig**, you can see how to build a P2SH **scriptSig** by hand.
-
-Then you can check that the **scriptSig** proves the ownership of the **scriptPubKey**:  
+Push the answer first, then select the first branch, then supply the redeem script. NBitcoin can check this input against the output we made.
 
 ```cs
-//Verify the script pass
-var result = spending
-                .Inputs
-                .AsIndexedInputs()
-                .First()
-                .VerifyScript(tx.Outputs[0].ScriptPubKey);
-Console.WriteLine(result); // True
-```  
+spending.Inputs[0].ScriptSig = new Script(
+    Op.GetPushOp(answer), OpcodeType.OP_1, redeemBytes);
+Console.WriteLine(input.VerifyScript(coin, out _)); // True
+```
 
-The second way of spending the coin is by proving ownership of **1KF8kUVHK42XzgcmJF4Lxz4wcL5WDL97PB**.  
-```cs
-////Option 2 : Spender knows my private key
-BitcoinSecret secret = new BitcoinSecret("...", Network.Mainnet);
-var sig = spending.SignInput(secret, scriptCoin);
-var p2pkhProof = PayToPubkeyHashTemplate
-    .Instance
-    .GenerateScriptSig(sig, secret.PrivateKey.PubKey);
-selectIf = OpcodeType.OP_0; //go to else
-scriptSig = p2pkhProof + selectIf + redeemBytes;
-spending.Inputs[0].ScriptSig = scriptSig;
-```  
+### Sign instead
 
-And ownership is also proven:  
+Replace the unlocking script with a signature, the public key and a zero to select the other branch. We’re testing two ways to spend the same coin, one at a time.
 
 ```cs
-//Verify the script pass
-result = spending
-                .Inputs
-                .AsIndexedInputs()
-                .First()
-                .VerifyScript(tx.Outputs[0].ScriptPubKey);
-Console.WriteLine(result); // True
-///////////
-```  
+var signature = input.Sign(key, coin);
+var proof = PayToPubkeyHashTemplate.Instance.GenerateScriptSig(signature, key.PubKey);
+spending.Inputs[0].ScriptSig = proof + OpcodeType.OP_0 + redeemBytes;
+Console.WriteLine(input.VerifyScript(coin, out _)); // True
+```
+
+**Exercise** Change the answer you push in the first branch while leaving the hash in the redeem script alone. Does the second branch still work?
+
+<!-- navigation -->
+
+---
+
+[← Previous](p2w_over_p2sh.md) · [Contents](../SUMMARY.md) · [Next →](using_the_transactionbuilder.md)

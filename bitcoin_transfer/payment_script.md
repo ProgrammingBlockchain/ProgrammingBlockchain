@@ -1,49 +1,45 @@
-## ScriptPubKey {#payment-script}
-You might not know that as far as the Blockchain is concerned, there is no such thing as a Bitcoin Address. Internally, the Bitcoin protocol identifies the recipient of Bitcoin by a **ScriptPubKey**.  
+## ScriptPubKey
 
-![](../assets/ScriptPubKey.png)  
-A **ScriptPubKey** may look like this:  
-```OP_DUP OP_HASH160 14836dbe7f38c5ac3d49e8d790af808a4ee9edcf OP_EQUALVERIFY OP_CHECKSIG```  
+Look inside a transaction and you won’t find the address you typed into your wallet. You’ll find a short program called the **scriptPubKey**. It sets the conditions for spending that output.
 
-It is a short script that explains what conditions must be met to claim ownership of bitcoins. We will go into the types of operations in a **ScriptPubKey** as we move through the lessons of this book.  
+![A transaction output contains a locking script](../assets/ScriptPubKey.png)
 
-We are able to generate the ScriptPubKey from the Bitcoin Address. This is a step that all bitcoin clients do to translate the “human friendly” Bitcoin Address to the Blockchain readable address.
+Let’s use a fixed public key hash this time so you can compare your results with ours.
 
-![](../assets/BitcoinAddressToScriptPubKey.png)  
+![A wallet translates an address into a scriptPubKey](../assets/BitcoinAddressToScriptPubKey.png)
 
-```cs 
+```cs
+using NBitcoin;
+
 var publicKeyHash = new KeyId("14836dbe7f38c5ac3d49e8d790af808a4ee9edcf");
-
 var testNetAddress = publicKeyHash.GetAddress(Network.TestNet);
 var mainNetAddress = publicKeyHash.GetAddress(Network.Main);
 
-Console.WriteLine(mainNetAddress.ScriptPubKey); // OP_DUP OP_HASH160 14836dbe7f38c5ac3d49e8d790af808a4ee9edcf OP_EQUALVERIFY OP_CHECKSIG
-Console.WriteLine(testNetAddress.ScriptPubKey); // OP_DUP OP_HASH160 14836dbe7f38c5ac3d49e8d790af808a4ee9edcf OP_EQUALVERIFY OP_CHECKSIG
-```  
+Console.WriteLine(mainNetAddress.ScriptPubKey);
+Console.WriteLine(testNetAddress.ScriptPubKey);
+```
 
-Notice the **ScriptPubKey** for testnet and mainnet address is the same?  
-Notice the **ScriptPubKey** contains the hash of the public key?  
-We will not go into the details yet, but note that the **ScriptPubKey** appears to have nothing to do with the Bitcoin Address, but it does show the hash of the public key.  
+Both lines print the same script.
 
-Bitcoin Addresses are composed of a version byte which identifies the network where to use the address and the hash of a public key. So we can go backwards and generate a bitcoin address from the **ScriptPubKey** and the network identifier.
+```text
+OP_DUP OP_HASH160 14836dbe7f38c5ac3d49e8d790af808a4ee9edcf OP_EQUALVERIFY OP_CHECKSIG
+```
+
+See the hash in the middle? To spend this output you’ll have to supply a public key that matches that hash and a valid signature. The network prefix from the address is nowhere in the script.
+
+We can go the other way too. Once NBitcoin recognizes the script pattern, it can give us an address for the network we choose.
 
 ```cs
 var paymentScript = publicKeyHash.ScriptPubKey;
 var sameMainNetAddress = paymentScript.GetDestinationAddress(Network.Main);
 Console.WriteLine(mainNetAddress == sameMainNetAddress); // True
-```   
+Console.WriteLine(publicKeyHash.Equals(paymentScript.GetDestination())); // True
+```
 
-It is also possible to retrieve the hash from the **ScriptPubKey** and generate a Bitcoin Address from it:  
+Some scripts have no corresponding address. In that case `GetDestinationAddress` returns `null`. We’ll meet one of those in Bitcoin’s very first transaction.
 
-```cs
-var samePublicKeyHash = (KeyId) paymentScript.GetDestination();
-Console.WriteLine(publicKeyHash == samePublicKeyHash); // True
-var sameMainNetAddress2 = new BitcoinPubKeyAddress(samePublicKeyHash, Network.Main);
-Console.WriteLine(mainNetAddress == sameMainNetAddress2); // True
-```   
+<!-- navigation -->
 
-> **Note:** A ScriptPubKey does not necessarily contain the hashed public key(s) permitted to spend the bitcoin.  
+---
 
-So now you understand the relationship between a Private Key, a Public Key, a Public Key Hash, a Bitcoin Address and a ScriptPubKey.
-
-In the remainder of this book, we will exclusively use **ScriptPubKey**. A Bitcoin Address is only a user interface concept.
+[← Previous](bitcoin_address.md) · [Contents](../SUMMARY.md) · [Next →](private_key.md)

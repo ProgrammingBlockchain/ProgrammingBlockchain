@@ -1,101 +1,61 @@
-## P2PK[H] \(Pay to Public Key [Hash]\) {#p2pk-h-pay-to-public-key-hash}
+## P2PK and P2PKH
 
-### P2PKH - Quick recap
-We learned that a **Bitcoin Address** was the **hash of a** **public key**:  
+### P2PKH recap
+
+A **pay to public key hash** (P2PKH) address encodes the hash of a public key along with a network prefix and checksum. Let’s ask NBitcoin to turn one into a locking script and back again.
 
 ```cs
-var publicKeyHash = new Key().PubKey.Hash;
+using NBitcoin;
+
+var key = new Key();
+var publicKeyHash = key.PubKey.Hash;
 var bitcoinAddress = publicKeyHash.GetAddress(Network.Main);
-Console.WriteLine(publicKeyHash); // 41e0d7ab8af1ba5452b824116a31357dc931cf28
-Console.WriteLine(bitcoinAddress); // 171LGoEKyVzgQstGwnTHVh3TFTgo5PsqiY
-```  
-
-We also learned that as far as the blockchain is concerned, there is no such thing as a **bitcoin address**. The blockchain identifies a receiver with a **ScriptPubKey**, and that a **ScriptPubKey** could be generated from the address:  
-
-```cs
 var scriptPubKey = bitcoinAddress.ScriptPubKey;
-Console.WriteLine(scriptPubKey); // OP_DUP OP_HASH160 41e0d7ab8af1ba5452b824116a31357dc931cf28 OP_EQUALVERIFY OP_CHECKSIG
-```  
+Console.WriteLine(publicKeyHash);
+Console.WriteLine(bitcoinAddress);
+Console.WriteLine(scriptPubKey);
 
-And vice versa:  
-
-```cs
 var sameBitcoinAddress = scriptPubKey.GetDestinationAddress(Network.Main);
+Console.WriteLine(sameBitcoinAddress == bitcoinAddress); // True
 ```
 
 ### P2PK
 
-However, not all **ScriptPubKey** represent a Bitcoin Address. For example the first transaction in the first ever blockchain block, called the genesis block:  
+What about the [genesis block](../bitcoin_transfer/transaction.md)? We saw earlier that its first output had no corresponding address.
 
 ```cs
-Block genesisBlock = Network.Main.GetGenesis();
-Transaction firstTransactionEver = genesisBlock.Transactions.First();
-var firstOutputEver = firstTransactionEver.Outputs.First();
-var firstScriptPubKeyEver = firstOutputEver.ScriptPubKey;
-var firstBitcoinAddressEver = firstScriptPubKeyEver.GetDestinationAddress(Network.Main);
-Console.WriteLine(firstBitcoinAddressEver == null); // True
-```  
-
-```cs
-Console.WriteLine(firstTransactionEver);
-```  
-
-```json
-{
-…
-  "out": [
-    {
-      "value": "50.00000000",
-      "scriptPubKey": "04678afdb0fe5548271967f1a67130b7105cd6a828e03909a67962e0ea1f61deb649f6bc3f4cef38c4f35504e51ec112de5c384df7ba0b8d578a4c702b6bf11d5f OP_CHECKSIG"
-    }
-  ]
-}
-```  
-
-You can see that the form of the **scriptPubKey** is different:  
-
-```cs
-Console.WriteLine(firstScriptPubKeyEver); // 04678afdb0fe5548271967f1a67130b7105cd6a828e03909a67962e0ea1f61deb649f6bc3f4cef38c4f35504e51ec112de5c384df7ba0b8d578a4c702b6bf11d5f OP_CHECKSIG
+var genesis = Network.Main.GetGenesis();
+var firstScript = genesis.Transactions[0].Outputs[0].ScriptPubKey;
+Console.WriteLine(firstScript.GetDestinationAddress(Network.Main) == null); // True
+Console.WriteLine(firstScript);
+Console.WriteLine(firstScript.GetDestinationPublicKeys().Single());
 ```
 
-A bitcoin address is represented by: **OP_DUP OP_HASH160 &lt;hash&gt; OP_EQUALVERIFY OP_CHECKSIG**
+The script contains the public key itself followed by `OP_CHECKSIG`. We call this **pay to public key** (P2PK).
 
-But here we have: **&lt;pubkey&gt; OP_CHECKSIG**
+![A public key and a public key hash lead to different scripts](../assets/PPKH.png)
 
-In fact, at the beginning, **public key**s were used directly in the **ScriptPubKey**.  
+Let’s print both scripts for the key we made at the top of the page.
 
 ```cs
-var firstPubKeyEver = firstScriptPubKeyEver.GetDestinationPublicKeys().First();
-Console.WriteLine(firstPubKeyEver); // 04678afdb0fe5548271967f1a67130b7105cd6a828e03909a67962e0ea1f61deb649f6bc3f4cef38c4f35504e51ec112de5c384df7ba0b8d578a4c702b6bf11d5f
+Console.WriteLine(key.PubKey.ScriptPubKey);
+Console.WriteLine(key.PubKey.Hash.ScriptPubKey);
 ```
 
-Now we are mainly using the hash of the public key.  
+```text
+<public key> OP_CHECKSIG
+OP_DUP OP_HASH160 <20-byte public key hash> OP_EQUALVERIFY OP_CHECKSIG
+```
 
-![](../assets/PPKH.png)  
-
-```cs
-key = new Key();
-Console.WriteLine("Pay to public key : " + key.PubKey.ScriptPubKey);
-Console.WriteLine();
-Console.WriteLine("Pay to public key hash : " + key.PubKey.Hash.ScriptPubKey);
-```  
-
-``` 
-Pay to public key : 02fb8021bc7dedcc2f89a67e75cee81fedb8e41d6bfa6769362132544dfdf072d4 OP_CHECKSIG
-Pay to public key hash : OP_DUP OP_HASH160 0ae54d4cec828b722d8727cb70f4a6b0a88207b2 OP_EQUALVERIFY OP_CHECKSIG
-```  
-
-These 2 types of payment are referred as **P2PK** (pay to public key) and **P2PKH** (pay to public key hash).
-
-Satoshi later decided to use P2PKH instead of P2PK for two reasons:
-
-*   Elliptic Curve Cryptography (the cryptography used by your **public key** and **private key**) is vulnerable to a modified Shor's algorithm for solving the discrete logarithm problem on elliptic curves. In plain English, it means that in the future a quantum computer might be able to **retrieve a private key from a public key**. By publishing the public key only when the coins are spent (and assuming that addresses are not reused), such an attack is rendered ineffective. 
-*   With the hash being smaller (20 bytes) it is easier to print and easier to embed into small storage mediums like QR codes.
-
-Nowadays, there is no reason to use P2PK directly although it is still used in combination with P2SH... more on this later.  
-
-> ([Discussion](https://www.reddit.com/r/Bitcoin/comments/4isxjr/petition_to_protect_satoshis_coins/d30we6f)) If the issue of the early use of P2PK is not addressed it will have a serious impact on the Bitcoin price.  
+To spend the first output, the owner supplies a signature. To spend the second, the owner supplies both a signature and the public key that matches the hash.
 
 ### Exercise
-([nopara73](https://github.com/nopara73)) While reading this chapter I found the the abbreviations (P2PK, P2PKH, P2W, etc..) very confusing.  
+
+([nopara73](https://adamficsor.com/)) While reading this chapter I found the abbreviations (P2PK, P2PKH, P2W, etc.) very confusing.
 My trick was to force myself to pronounce the terms fully every time I encountered them during the following lessons. Suddenly everything made much more sense. I recommend you to do the same.
+
+<!-- navigation -->
+
+---
+
+[← Previous](README.md) · [Contents](../SUMMARY.md) · [Next →](p2wpkh_pay_to_witness_public_key_hash.md)

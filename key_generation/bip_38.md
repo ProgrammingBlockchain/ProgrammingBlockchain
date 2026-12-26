@@ -1,4 +1,4 @@
-## BIP38 (Part 2) {#bip38-part-2}
+## BIP 38, part two
 
 We already looked at using BIP38 to encrypt a key, however this BIP is in reality two ideas in one document.
 
@@ -6,15 +6,15 @@ The second part of the BIP, shows how you can delegate Key and Address creation 
 
 **The idea is to generate a PassphraseCode to the key generator. With this PassphraseCode, they will be able to generate encrypted keys on your behalf, without knowing your password, nor any private key.**
 
-This **PassphraseCode** can be given to your key generator in WIF format.
-
-> **Tip**: In NBitcoin, all types prefixed by “Bitcoin” are Base58 (WIF) data.
+The **passphrase code** is a Base58Check-encoded intermediate value. Keep the passphrase itself private. We’ll use a public practice passphrase and simulate both sides here.
 
 So, as a user that wants to delegate key creation, first you will create the **PassphraseCode**.
 
-![](../assets/PassphraseCode.png)
+![Creating an intermediate code from the passphrase](../assets/PassphraseCode.png)
 
 ```cs
+using NBitcoin;
+
 var passphraseCode = new BitcoinPassphraseCode("my secret", Network.Main, null);
 ```
 
@@ -22,7 +22,7 @@ var passphraseCode = new BitcoinPassphraseCode("my secret", Network.Main, null);
 
 The third party will then generate new encrypted keys for you.
 
-![](../assets/PassphraseCodeToEncryptedKeys.png)
+![The generator uses the intermediate code to make encrypted keys](../assets/PassphraseCodeToEncryptedKeys.png)
 
 ```cs
 EncryptedKeyResult encryptedKeyResult = passphraseCode.GenerateEncryptedSecret();
@@ -30,7 +30,7 @@ EncryptedKeyResult encryptedKeyResult = passphraseCode.GenerateEncryptedSecret()
 
 This **EncryptedKeyResult** has lots of information:
 
-![](../assets/EncryptedKeyResult.png)
+![The encrypted key, generated address and confirmation code](../assets/EncryptedKeyResult.png)
 
 First: the **generated bitcoin address**,
 ```cs
@@ -50,16 +50,21 @@ As the owner, once you receive this information, you need to check that the key 
 ```cs
 Console.WriteLine(confirmationCode.Check("my secret", generatedAddress)); // True
 var bitcoinPrivateKey = encryptedKey.GetSecret("my secret");
-Console.WriteLine(bitcoinPrivateKey.GetAddress() == generatedAddress); // True
-Console.WriteLine(bitcoinPrivateKey); // KzzHhrkr39a7upeqHzYNNeJuaf1SVDBpxdFDuMvFKbFhcBytDF1R
+Console.WriteLine(bitcoinPrivateKey.GetAddress(ScriptPubKeyType.Legacy) == generatedAddress); // True
 ```
 
 So, we have just seen how the third party can generate encrypted keys on your behalf, without knowing your password and private key.
 
-![](../assets/ThirdPartyKeyGeneration.png)
+![The owner and generator each perform part of the key generation](../assets/ThirdPartyKeyGeneration.png)
 
 However, one problem remains:
 
 *   All backups of your wallet that you have will become outdated when you generate a new key.
 
 BIP 32, or Hierarchical Deterministic Wallets (HD wallets) proposes another solution, which is more widely supported.
+
+<!-- navigation -->
+
+---
+
+[← Previous](new_key.md) · [Contents](../SUMMARY.md) · [Next →](bip_32.md)

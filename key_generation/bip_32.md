@@ -1,197 +1,88 @@
-## HD Wallet (BIP 32) {#hd-wallet-bip-32}
+## HD wallets (BIP 32)
 
-Let’s keep in mind the problems that we want to resolve:
+Imagine you’re running that shop. Every order needs a new address, yesterday’s backup has to work tomorrow, and the web server has no business spending your money.
 
-*   Prevent outdated backups.
-*   Delegating key / address generation to an untrusted peer.
+A [hierarchical deterministic wallet](https://bips.dev/32/) gives us a way to do all three. Let’s take those two long words one at a time.
 
-A “Deterministic” wallet would fix our backup problem. With such a wallet, you would have to save only the seed. From this seed, you can generate the same series of private keys over and over.
+### Deterministic
 
-This is what the “Deterministic” stands for.
-As you can see, from the master key, I can generate new keys:
+Given the same starting key and the same sequence of choices, we’ll get exactly the same keys again. Let’s generate five receiving addresses.
 
 ```cs
-ExtKey masterKey = new ExtKey();
-Console.WriteLine("Master key : " + masterKey.ToString(Network.Main));
-for (int i = 0; i < 5; i++)
+using NBitcoin;
+
+var masterKey = new ExtKey();
+var network = Network.RegTest;
+for (uint i = 0; i < 5; i++)
 {
-    ExtKey key = masterKey.Derive((uint)i);
-    Console.WriteLine("Key " + i + " : " + key.ToString(Network.Main));
+    var child = masterKey.Derive(i);
+    Console.WriteLine(child.PrivateKey.GetAddress(ScriptPubKeyType.Segwit, network));
 }
 ```
 
-```
-Master key : xprv9s21ZrQH143K3JneCAiVkz46BsJ4jUdH8C16DccAgMVfy2yY5L8A4XqTvZqCiKXhNWFZXdLH6VbsCsqBFsSXahfnLajiB6ir46RxgdkNsFk
-Key 0 : xprv9tvBA4Kt8UTuEW9Fiuy1PXPWWGch1cyzd1HSAz6oQ1gcirnBrDxLt8qsis6vpNwmSVtLZXWgHbqff9rVeAErb2swwzky82462r6bWZAW6Ty
-Key 1 : xprv9tvBA4Kt8UTuHyzrhkRWh9xTavFtYoWhZTopNHGJSe3KomssRrQ9MTAhVWKFp4d7D8CgmT7TRzauoAZXp3xwHQfxr7FpXfJKpPDUtiLdmcF
-Key 2 : xprv9tvBA4Kt8UTuLoEZPpW9fBEzC3gfTdj6QzMp8DzMbAeXgDHhSMmdnxSFHCQXycFu8FcqTJRm2kamjeE8CCKzbiXyoKWZ9ihiF7J5JicgaLU
-Key 3 : xprv9tvBA4Kt8UTuPwJQyxuZoFj9hcEMCoz7DAWLkz9tRMwnBDiZghWePdD7etfi9RpWEWQjKCM8wHvKQwQ4uiGk8XhdKybzB8n2RVuruQ97Vna
-Key 4 : xprv9tvBA4Kt8UTuQoh1dQeJTXsmmTFwCqi4RXWdjBp114rJjNtPBHjxAckQp3yeEFw7Gf4gpnbwQTgDpGtQgcN59E71D2V97RRDtxeJ4rVkw4E
-Key 5 : xprv9tvBA4Kt8UTuTdiEhN8iVDr5rfAPSVsCKpDia4GtEsb87eHr8yRVveRhkeLEMvo3XWL3GjzZvncfWVKnKLWUMNqSgdxoNm7zDzzD63dxGsm
-```
+An **extended private key** (`ExtKey`) contains a private key and a chain code, along with information about where it sits in the tree.
 
-You only need to save the **masterKey**, since you can generate the same suite of private keys over and over.
+![An extended private key contains a key and a chain code](../assets/ExtKey.png)
 
-As you can see, these keys are **ExtKey** and not **Key** as you are used to. However, this should not stop you since you have the real private key inside:
+Try the loop twice with the same `masterKey`. You’ll get the same five addresses. Restart the program and `new ExtKey()` will create a new root, so all five addresses change.
 
-![](../assets/ExtKey.png)
+A wallet backup needs enough information to reproduce the same tree and recognize its payments. Keep track of the derivation paths, address types and any passphrase your wallet uses. Back up wallet metadata such as labels separately.
 
-You can go back from a **Key** to an **ExtKey** by supplying the **Key** and the **ChainCode** to the **ExtKey** constructor. This works as follows:
+### Let the shop generate addresses
+
+NBitcoin calls the public counterpart an **extended public key** (`ExtPubKey`). The rather memorable name for removing the private part is `Neuter()`.
+
+![An extended public key contains a public key and a chain code](../assets/ExtPubKey.png)
 
 ```cs
-ExtKey extKey = new ExtKey();
-byte[] chainCode = extKey.ChainCode;
-Key key = extKey.PrivateKey;
-
-ExtKey newExtKey = new ExtKey(key, chainCode);
+ExtPubKey shop = masterKey.Neuter();
+var onServer = shop.Derive(1).PubKey;
+var inWallet = masterKey.Derive(1).PrivateKey.PubKey;
+Console.WriteLine(onServer == inWallet); // True
 ```
 
-The **base58** type equivalent of **ExtKey** is called **BitcoinExtKey**.
+The web server can issue an invoice using `onServer`. The wallet can find the corresponding private key offline. An extended public key reveals a whole branch of addresses, so give the shop only the branch it needs.
 
-But how can we solve our second problem: delegating address creation to a peer that can potentially be hacked (like a payment server)?
+### Hierarchical
 
-The trick is that you can “neuter” your master key, then you have a public (without private key) version of the master key. From this neutered version, a third party can generate public keys without knowing the private key.
+A key can have children and those children can have children of their own. The route from one key to another is a **derivation path**.
+
+![Deriving a child by index](../assets/Derive1.png)
+
+![Deriving a grandchild](../assets/Derive2.png)
+
+Let’s take the second child of the second child. Remember, indices start at zero.
 
 ```cs
-ExtPubKey masterPubKey = masterKey.Neuter();
-for (int i = 0 ; i < 5 ; i++)
-{
-    ExtPubKey pubkey = masterPubKey.Derive((uint)i);
-    Console.WriteLine("PubKey " + i + " : " + pubkey.ToString(Network.Main));
-}
+var stepByStep = masterKey.Derive(1).Derive(1);
+var byPath = masterKey.Derive(new KeyPath("1/1"));
+Console.WriteLine(stepByStep.Neuter() == byPath.Neuter()); // True
 ```
 
-```
-PubKey 0 : xpub67uQd5a6WCY6A7NZfi7yGoGLwXCTX5R7QQfMag8z1RMGoX1skbXAeB9JtkaTiDoeZPprGH1drvgYcviXKppXtEGSVwmmx4pAdisKv2CqoWS
-PubKey 1 : xpub67uQd5a6WCY6CUeDMBvPX6QhGMoMMNKhEzt66hrH6sv7rxujt7igGf9AavEdLB73ZL6ZRJTRnhyc4BTiWeXQZFu7kyjwtDg9tjRcTZunfeR
-PubKey 2 : xpub67uQd5a6WCY6Dxbqk9Jo9iopKZUqg8pU1bWXbnesppsR3Nem8y4CVFjKnzBUkSVLGK4defHzKZ3jjAqSzGAKoV2YH4agCAEzzqKzeUaWJMW
-PubKey 3 : xpub67uQd5a6WCY6HQKya2Mwwb7bpSNB5XhWCR76kRaPxchE3Y1Y2MAiSjhRGftmeWyX8cJ3kL7LisJ3s4hHDWvhw3DWpEtkihPpofP3dAngh5M
-PubKey 4 : xpub67uQd5a6WCY6JddPfiPKdrR49KYEuXUwwJJsL5rWGDDQkpPctdkrwMhXgQ2zWopsSV7buz61e5mGSYgDisqA3D5vyvMtKYP8S3EiBn5c1u4
-```
+![A KeyPath combines the two derivation steps](../assets/DeriveKeyPath.png)
 
-So imagine that your payment server generates pubkey1, you can get the corresponding private key with your private master key.
+### Separate the departments
+
+Suppose you’re the CEO. Accounting and Marketing each need a branch of the wallet. You want to keep the departments separate and let Accounting issue invoices.
+
+![Accounting and Marketing have separate branches](../assets/CeoMarketingAccounting.png)
+
+Use a **hardened** step at the department boundary. A hardened step requires the parent’s extended private key. In a path, an apostrophe marks that step. Keep the private hierarchy offline and share only the department’s extended public key with its invoicing server.
 
 ```cs
-masterKey = new ExtKey();
-masterPubKey = masterKey.Neuter();
-
-//The payment server generate pubkey1
-ExtPubKey pubkey1 = masterPubKey.Derive(1);
-
-//You get the private key of pubkey1
-ExtKey key1 = masterKey.Derive(1);
-
-//Check it is legit
-Console.WriteLine("Generated address : " + pubkey1.PubKey.GetAddress(ScriptPubKeyType.Legacy, Network.Main));
-Console.WriteLine("Expected address : " + key1.PrivateKey.PubKey.GetAddress(ScriptPubKeyType.Legacy, Network.Main));
+var accounting = masterKey.Derive(1, hardened: true);
+var invoices = accounting.Neuter();
+var order = invoices.Derive(new KeyPath("5/50"));
+var paymentKey = masterKey.Derive(new KeyPath("1'/5/50"));
+Console.WriteLine(order.PubKey == paymentKey.PrivateKey.PubKey); // True
 ```
 
-```
-Generated address : 1Jy8nALZNqpf4rFN9TWG2qXapZUBvquFfX
-Expected address : 1Jy8nALZNqpf4rFN9TWG2qXapZUBvquFfX
-```
+In this toy scheme, `1'` means Accounting, `5` is a customer and `50` is a payment. The two steps below Accounting are ordinary, non-hardened steps, so the invoicing server can derive them. See [BIP 44](https://bips.dev/44/) for a standard way of organizing wallet accounts.
 
-**ExtPubKey** is similar to **ExtKey** except that it holds a **PubKey** and not a **Key**.
+**Exercise** Generate an address for payment 51 on both sides. What information does the server need to keep so it doesn’t issue the same address twice?
 
-![](../assets/ExtPubKey.png)
+<!-- navigation -->
 
-Now we have seen how Deterministic keys solve our problems, let’s speak about what the “hierarchical” is for.
+---
 
-In the previous exercise, we have seen that by combining master key + index we could generate another key. We call this process **Derivation**, the master key is the **parent key**, and any generated keys are called **child keys**.
-
-However, you can also derivate children from the child key. This is what the “hierarchical” stands for.
-
-This is why conceptually more generally you can say: Parent Key + KeyPath => Child Key.
-
-![](../assets/Derive1.png)
-
-![](../assets/Derive2.png)
-
-
-In this diagram, you can derivate Child(1,1) from parent in two different way:
-
-```cs
-ExtKey parent = new ExtKey();
-ExtKey child11 = parent.Derive(1).Derive(1);
-```
-
-Or
-
-```cs
-ExtKey parent = new ExtKey();
-ExtKey child11 = parent.Derive(new KeyPath("1/1"));
-```
-
-So in summary:
-
-![](../assets/DeriveKeyPath.png)
-
-It works the same for **ExtPubKey**.
-
-Why do you need hierarchical keys? Because it might be a nice way to classify the type of your keys for multiple accounts. More on [BIP44](https://github.com/bitcoin/bips/blob/master/bip-0044.mediawiki).
-
-It also permits segmenting account rights across an organization.
-
-Imagine you are CEO of a company. You want control over all wallets, but you don’t want the Accounting department to spend the money from the Marketing department.
-
-So your first idea would be to generate one hierarchy for each department.
-
-![](../assets/CeoMarketingAccounting.png)
-
-However, in such a case, **Accounting** and **Marketing** would be able to recover the CEO’s private key.
-
-We define such child keys as **non-hardened**.
-
-![](../assets/NonHardened.png)
-
-```cs
-ExtKey ceoKey = new ExtKey();
-Console.WriteLine("CEO: " + ceoKey.ToString(Network.Main));
-ExtKey accountingKey = ceoKey.Derive(0, hardened: false);
-
-ExtPubKey ceoPubkey = ceoKey.Neuter();
-
-//Recover ceo key with accounting private key and ceo public key
-ExtKey ceoKeyRecovered = accountingKey.GetParentExtKey(ceoPubkey);
-Console.WriteLine("CEO recovered: " + ceoKeyRecovered.ToString(Network.Main));
-```
-
-```
-CEO: xprv9s21ZrQH143K2XcJU89thgkBehaMqvcj4A6JFxwPs6ZzGYHYT8dTchd87TC4NHSwvDuexuFVFpYaAt3gztYtZyXmy2hCVyVyxumdxfDBpoC
-CEO recovered: xprv9s21ZrQH143K2XcJU89thgkBehaMqvcj4A6JFxwPs6ZzGYHYT8dTchd87TC4NHSwvDuexuFVFpYaAt3gztYtZyXmy2hCVyVyxumdxfDBpoC
-```
-
-In other words, a **non-hardened key** can “climb” the hierarchy. **Non-hardened keys** should only be used for categorizing accounts that belongs to a point of **single control**.
-
-So in our case, the CEO should create a **hardened key**, so the accounting department will not be able to climb the hierarchy.
-
-```cs
-ExtKey ceoKey = new ExtKey();
-Console.WriteLine("CEO: " + ceoKey.ToString(Network.Main));
-ExtKey accountingKey = ceoKey.Derive(0, hardened: true);
-
-ExtPubKey ceoPubkey = ceoKey.Neuter();
-
-ExtKey ceoKeyRecovered = accountingKey.GetParentExtKey(ceoPubkey); //Crash
-```
-
-You can also create hardened keys via the **ExtKey.Derivate**(**KeyPath)**, by using an apostrophe after a child’s index:
-
-```cs
-var nonHardened = new KeyPath("1/2/3");
-var hardened = new KeyPath("1/2/3'");
-```
-
-So let’s imagine that the Accounting Department generates 1 parent key for each customer, and a child for each of the customer’s payments.
-
-As the CEO, you want to spend the money on one of these addresses. Here is how you would proceed.
-
-```cs
-ceoKey = new ExtKey();
-string accounting = "1'";
-int customerId = 5;
-int paymentId = 50;
-KeyPath path = new KeyPath(accounting + "/" + customerId + "/" + paymentId);
-//Path : "1'/5/50"
-ExtKey paymentKey = ceoKey.Derive(path);
-```
+[← Previous](bip_38.md) · [Contents](../SUMMARY.md) · [Next →](bip_39.md)

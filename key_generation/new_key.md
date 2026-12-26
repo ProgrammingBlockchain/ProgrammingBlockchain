@@ -1,17 +1,24 @@
-## Like the good ol’ days {#like-the-good-ol-days}
+## Like the good ol’ days
 
-First, why generate several keys?
-The main reason is privacy. Since you can see the balance of all addresses, it is better to use a new address for each transaction.
-
-You can generate a key, like you did at the beginning:
+If you put one address on every invoice, anyone who knows it can look up the payments it receives. A wallet can give each customer a fresh address instead.
 
 ```cs
-var privateKey = new Key()
+using NBitcoin;
+
+var first = new Key();
+var second = new Key();
+Console.WriteLine(first.PubKey == second.PubKey); // False
 ```
 
-However, you have two problems with that:
+That was easy. Now try running a shop this way.
 
-*   All backups of your wallet that you, have will become outdated when you generate a new key.
-*   You cannot delegate the address creation process to an untrusted peer.
+- Yesterday’s backup contains the first key. How will you recover a payment made to the second?
+- The web server needs to put addresses on invoices. Does it really need the ability to spend the money too?
 
-If you are developing a web wallet and generate keys on behalf of your users, and one user gets hacked, they will immediately start suspecting you.
+We’ll look at an early solution for delegating address creation, then tackle both questions with a [hierarchical deterministic wallet](bip_32.md).
+
+<!-- navigation -->
+
+---
+
+[← Previous](is_it_random_enough.md) · [Contents](../SUMMARY.md) · [Next →](bip_38.md)
