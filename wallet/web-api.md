@@ -2,6 +2,8 @@
 
 A block explorer connects to a node, indexes blockchain data and lets you ask questions such as “Which outputs pay this script?” You can host the index yourself or ask a third party.
 
+![A wallet queries a web service connected to a node](../assets/Wallet-Explorer.png)
+
 A hosted service is convenient. It can also link the addresses you query, omit payments or give you stale information. A service that only watches for incoming payments has no need for your private keys.
 
 ### Tracking a shop’s invoices

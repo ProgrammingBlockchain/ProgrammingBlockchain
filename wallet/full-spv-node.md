@@ -6,7 +6,7 @@ A **full-block Simplified Payment Verification (SPV)** wallet checks the chain o
 
 A peer sees which blocks the wallet requests, but the wallet doesn’t have to tell that peer which addresses it is looking for. It still spends bandwidth on blocks that contain no payments to it. And unlike a full node, it relies on others to enforce the transaction rules.
 
-The original edition discussed [Jonas Schnelli’s Bitcoin Core proposal](https://github.com/bitcoin/bitcoin/pull/9483) and [HiddenWallet](https://github.com/WalletWasabi/WalletWasabi/tree/7c2e0903f5fa7d2633a8a0b9540fe68c65f87ca3) as early examples.
+Two early examples were [Jonas Schnelli’s Bitcoin Core proposal](https://github.com/bitcoin/bitcoin/pull/9483) and nopara73’s C# wallet, [HiddenWallet](https://github.com/WalletWasabi/WalletWasabi/tree/7c2e0903f5fa7d2633a8a0b9540fe68c65f87ca3).
 
 Can we check that a block contains one particular transaction without downloading all the others?
 

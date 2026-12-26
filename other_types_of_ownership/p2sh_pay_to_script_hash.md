@@ -49,7 +49,7 @@ To spend it we need to supply the original redeem script as well as the signatur
 ScriptCoin scriptCoin = coin.ToScriptCoin(redeemScript);
 ```
 
-![A ScriptCoin combines the Coin with the original redeem script.](../assets/ScriptCoinParts.svg)
+![A ScriptCoin includes the original redeem script](../assets/ScriptCoin.png)
 
 For this exercise we have both keys in one program. We can use `TransactionBuilder` to sign in a single step.
 

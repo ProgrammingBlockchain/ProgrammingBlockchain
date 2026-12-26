@@ -47,7 +47,9 @@ The web server can issue an invoice using `onServer`. The wallet can find the co
 
 A key can have children and those children can have children of their own. The route from one key to another is a **derivation path**.
 
-![The path 1/1 follows child 1 of the root and then child 1 of that child. Each level starts at index 0.](../assets/KeyPath.svg)
+![Deriving a child by index](../assets/Derive1.png)
+
+![Deriving a grandchild](../assets/Derive2.png)
 
 Let’s take the second child of the second child. Remember, indices start at zero.
 
@@ -57,11 +59,15 @@ var byPath = masterKey.Derive(new KeyPath("1/1"));
 Console.WriteLine(stepByStep.Neuter() == byPath.Neuter()); // True
 ```
 
+![A KeyPath combines the two derivation steps](../assets/DeriveKeyPath.png)
+
 ### Separate the departments
 
 Suppose you’re the CEO. Accounting and Marketing each need a branch of the wallet. You want to keep the departments separate and let Accounting issue invoices.
 
 ![Accounting and Marketing have separate branches](../assets/CeoMarketingAccounting.png)
+
+Remember how [nopara73 fixed a bunch of typos and left just as many](../second_communitry_edition.md)? Look at the numbers under Marketing and Accounting. We gave them both `0`. Let’s give Accounting its own branch, `1'`, before we send out any invoices.
 
 Use a **hardened** step at the department boundary. A hardened step requires the parent’s extended private key. In a path, an apostrophe marks that step. Keep the private hierarchy offline and share only the department’s extended public key with its invoicing server.
 

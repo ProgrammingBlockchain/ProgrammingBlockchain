@@ -44,7 +44,7 @@ Console.WriteLine(copy.GetHash() == transaction.GetHash()); // True
 
 ### Output and outpoint
 
-![An input’s PrevOut identifies an earlier output by transaction ID and index. That output contains the value and scriptPubKey.](../assets/TransactionParts.svg)
+![A TxOut contains a value and a scriptPubKey](../assets/TxOut.png)
 
 A `TxOut` holds an amount and a script that specifies how the output can be spent.
 
@@ -57,6 +57,8 @@ Console.WriteLine(output.ScriptPubKey.GetDestinationAddress(network) == null); /
 
 That’s 50 BTC. This script contains a public key followed by `OP_CHECKSIG`. We’ll look at [pay to public key](../other_types_of_ownership/p2pk[h]_pay_to_public_key_[hash].md) later. The genesis reward is a special case and can’t be spent.
 
+![An OutPoint identifies an output by transaction ID and index](../assets/OutPoint.png)
+
 An **outpoint** tells us *which* output we mean. It pairs the transaction ID with the output’s zero-based position. Even if two outputs pay the same amount to the same address, their indices distinguish them.
 
 ```cs
@@ -66,6 +68,8 @@ Console.WriteLine(outpoint.N); // 0
 ```
 
 ### Input
+
+![A TxIn refers to a previous output](../assets/TxIn.png)
 
 An ordinary `TxIn` points to a previous output through `PrevOut`. To find the amount being spent, look up that output. The input itself doesn’t contain the amount.
 
@@ -83,6 +87,10 @@ The first transaction in each block is a **coinbase transaction**. Its special i
 For an ordinary transaction, add up the values of the previous outputs it spends and subtract the values of the new outputs it creates. The difference is the **transaction fee**. There’s no separate fee field.
 
 Take the original [transaction from the book](https://mempool.space/tx/f13dc48fb035bbf0a6e989a26b3ecb57b84f85e0836e777d6edf60d87a4a2d94). Its nine inputs spent 13.19703492 BTC in total. Its one output paid 13.19683492 BTC.
+
+Here’s how that transaction looked in QBitNinja. All that blue for a transaction with just one output!
+
+![The original QBitNinja reply with the raw transaction selected in blue](../assets/RawTx.png)
 
 ```cs
 var spent = Money.Coins(13.19703492m);

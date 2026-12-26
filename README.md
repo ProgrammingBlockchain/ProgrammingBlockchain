@@ -1,32 +1,38 @@
-# Programming the Blockchain in C#
+<p align="center">
+  <a href="cover.md"><img src="assets/ProgrammingBlockchain.png" alt="Programming the Blockchain in C# — Community Edition" width="531"></a>
+</p>
 
-By [Nicolas Dorier, Bill Strait and nopara73](cover.md) · *Community Edition*
+By [Nicolas Dorier, Bill Strait and nopara73](cover.md)
 
-![A gold Bitcoin block linked to four blue blocks](assets/Blocks.svg)
+> If I had to describe the book in one sentence it would be this one: **Let's not talk Bitcoin, let's do Bitcoin!**
+>
+> [nopara73, on how he wound up in Tokyo](second_communitry_edition.md)
 
-What does your wallet actually do when you hit **Send**? In this book you’ll build a Bitcoin transaction by hand in C# with [NBitcoin](https://github.com/MetacoSA/NBitcoin). You’ll follow a coin from one transaction to the next, work out where the change goes and see what a signature proves.
+**[Read the book](foreword.md)** · [Table of contents](SUMMARY.md) · [Start coding](introduction/project_setup.md)
 
-**[Start reading →](foreword.md)** · [Table of contents](SUMMARY.md) · [Set up your first project](introduction/project_setup.md)
+## How to feed us
 
-## Pick a chapter
+If we want to continue to make great stuff for you we need to buy pizza, sushi and coffee. It is our responsibility to get enough coins for that. Also, we are too lazy to keep writing a whole book without hearing your feedback.
 
-| Chapter | What you’ll do |
-| --- | --- |
-| [Introduction](introduction/README.md) | Set up C# and generate your first address. |
-| [Bitcoin transfer](bitcoin_transfer/README.md) | Build, sign and check a payment offline. |
-| [Key generation and encryption](key_generation/README.md) | Derive a family of keys from one seed. |
-| [Other types of ownership](other_types_of_ownership/README.md) | Split control of a coin between signers. |
-| [Other types of asset](other_types_of_asset/README.md) | Explore how colored coins represented assets. |
-| [Create your own wallet](wallet/README.md) | Compare ways to find and verify your payments. |
+In the original challenge you could get into the **Hall of the Makers** by buying Nicolas coffee and sushi with a transaction you’d written yourself. There was even room in the transaction to tell us what you thought of the book.
 
-The [first transaction](bitcoin_transfer/spend_your_coin.md) needs no funds, node or account. Use throwaway keys throughout the book. Some later chapters and the [original code examples](https://github.com/ProgrammingBlockchain/ProgrammingBlockchainCodeExamples) describe older software and services.
+[Try it by hand](bitcoin_transfer/spend_your_coin.md). You can use practice coins and leave your wallet closed. To make sure we actually get your message, [send it here](https://github.com/ProgrammingBlockchain/ProgrammingBlockchain/issues/new).
 
-## Read offline
+## Where was I?
 
-Clone or download this repository to read the Markdown files with their diagrams. To make a single HTML file, an EPUB or a printable PDF, follow the [offline build instructions](CONTRIBUTING.md#offline-editions).
+1. [Introduction](introduction/README.md)
+2. [Bitcoin transfer](bitcoin_transfer/README.md)
+3. [Key generation and encryption](key_generation/README.md)
+4. [Other types of ownership](other_types_of_ownership/README.md)
+5. [Other types of asset](other_types_of_asset/README.md)
+6. [Create your own wallet](wallet/README.md)
 
-## Translations
+## I found a typo
+
+Making contributions while you are reading is a good way to learn faster. If you have a hard time understanding something, try to reword it and [make a pull request](CONTRIBUTING.md) for other readers.
+
+## Other languages
 
 [Indonesian](https://github.com/ProgrammingBlockchain/ProgrammingBlockchain-Indonesian) · [Japanese](https://github.com/ProgrammingBlockchain/ProgrammingBlockchain-Japanese) · [Korean](https://github.com/ProgrammingBlockchain/ProgrammingBlockchain-Korean)
 
-[Suggest a fix](CONTRIBUTING.md) · [Report a problem](https://github.com/ProgrammingBlockchain/ProgrammingBlockchain/issues/new) · [How to feed us](introduction/crowdfunding_this_book.md) · [CC BY-SA 3.0](introduction/license_cc_asa_3u.md)
+[Read offline (HTML, EPUB and PDF)](CONTRIBUTING.md#offline-editions) · [Original code examples](https://github.com/ProgrammingBlockchain/ProgrammingBlockchainCodeExamples) · [CC BY-SA 3.0](introduction/license_cc_asa_3u.md)

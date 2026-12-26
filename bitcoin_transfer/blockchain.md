@@ -18,6 +18,8 @@ When a transaction appears in a block on your node’s active chain, it has one 
 
 Sometimes two miners find blocks almost simultaneously. Different nodes may see different tips for a while. A node follows the valid chain with the most accumulated proof of work. If it changes branches, some payments may lose confirmations or disappear from the active chain. Wallets need to handle these **reorganizations**.
 
+The Blockchain is a database, and you give meaning to its data. As you will soon discover, a bitcoin transaction can bear more information than just bitcoin transfers.
+
 ### How does a wallet check a payment?
 
 A [full node](../wallet/full-node.md) validates the blocks. A lighter wallet can check a [Merkle proof](../wallet/spv-node.md) against a block header to see whether a particular transaction was included. That proof alone can’t tell you whether someone has spent the output since.

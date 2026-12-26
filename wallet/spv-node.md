@@ -8,7 +8,13 @@ A **Simplified Payment Verification** (SPV) client follows block headers, checki
 
 Imagine a block with four transaction IDs, A through D. Each pair is hashed together. The pair of results is hashed again to produce the root.
 
-![The root combines H(A,B) with H(C,D). For payment C, the proof supplies H(A,B) and D.](../assets/MerkleProof.svg)
+```text
+             Root
+           /      \
+        H(A,B)   H(C,D)
+        /   \     /   \
+       A     B   C     D
+```
 
 If your payment is **C**, you need only **D**, **H(A,B)** and the left or right position of each sibling. Combine C with D, then combine that result with H(A,B) on the left. Compare the result with the root in the header you already checked. The missing siblings and their positions form a **Merkle proof**.
 

@@ -1,29 +1,23 @@
 /* Keep type size, body color and background under the reader's control. */
 body { line-height: 1.55; margin: 5%; overflow-wrap: break-word; }
 h1, h2, h3, h4 { line-height: 1.2; break-after: avoid; page-break-after: avoid; }
-h1 { font-size: 2em; letter-spacing: -.03em; border-top: .12em solid #e49a35; padding-top: .5em; }
-h2, h3, h4, th { font-family: sans-serif; }
+h1 { font-size: 2em; letter-spacing: -.025em; }
 h2 { margin-top: 1.75em; font-size: 1.48em; }
 h3 { margin-top: 1.5em; font-size: 1.17em; }
 p { margin: 1em 0; }
 #cover { text-align: center; }
-#cover h1 { border: 0; margin: .5em auto; padding: 0; }
-#cover p { font-family: sans-serif; font-size: .93em; }
-#cover h1 + p, blockquote strong:first-child {
-  font: bold .78em sans-serif;
-  text-transform: uppercase;
-  letter-spacing: .1em;
-}
+#cover h1 { margin: .5em auto; font-weight: normal; }
+#cover img:only-child { width: 32%; max-width: 9em; margin: 1.3em auto; }
+#cover p { font-size: .93em; }
+#cover h1 + p, #cover p:last-child { font-size: 1.1em; }
 #toc ol { padding-left: 0; margin: 0; list-style: none; }
 #toc > ol > li { font: bold 1em/1.4 sans-serif; margin: .95em 0; }
 #toc li ol { padding-left: 1em; font-size: .92em; font-weight: normal; }
 #toc a { display: block; padding: .23em 0; color: inherit; text-decoration: none; }
-#cover em { font-style: normal; }
-#cover p:last-child { margin-top: 2em; font-size: .83em; }
 img { max-width: 100%; height: auto; }
 p > img:only-child { display: block; margin: 1.5em auto; }
-blockquote { margin: 1.4em 0; border-left: .2em solid #318784; padding-left: 1em; }
-blockquote strong:first-child { display: block; margin-bottom: .45em; }
+blockquote { margin: 1.4em 0; border-left: .2em solid #ca983c; padding-left: 1em; }
+blockquote strong:first-child { font-style: italic; margin-right: .35em; }
 table { border-collapse: collapse; width: 100%; font-size: .88em; }
 td, th { border-bottom: 1px solid #adbcc8; padding: .32em; text-align: left; vertical-align: top; }
 code { font: .93em/1.5 Consolas, "Liberation Mono", monospace; }

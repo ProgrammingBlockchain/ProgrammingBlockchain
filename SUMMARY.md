@@ -4,7 +4,7 @@
 * [Foreword](foreword.md)
    * [Second (Community) Edition](second_communitry_edition.md)
 * [Introduction](introduction/README.md)
-   * [Why blockchain programming?](introduction/why_blockchain_programming_and_not_bitcoin_program.md)
+   * [Why Blockchain Programming and not Bitcoin Programming?](introduction/why_blockchain_programming_and_not_bitcoin_program.md)
    * [Why C#?](introduction/why_c.md)
    * [Why this book?](introduction/why_do_people_hate_bitcoin.md)
    * [Crowdfunding this book](introduction/crowdfunding_this_book.md)

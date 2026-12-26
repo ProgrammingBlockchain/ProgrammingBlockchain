@@ -19,7 +19,7 @@ Leave the library’s cryptographic random number generator in place. Avoid maki
 
 Generating a key and storing it are two different problems. Some older wallets used [BIP 38](https://bips.dev/38/) to encrypt a single private key under a passphrase. A **key derivation function** turns the passphrase into key material for encryption. It adds work to each attempt to decrypt the record. You still need a good passphrase.
 
-![A passphrase protects an existing private key. The same passphrase recovers it.](../assets/KeyEncryption.svg)
+![A passphrase protects an existing private key](../assets/EncryptedKey.png)
 
 Let’s see how that format works with our throwaway key. The example passphrase is public. Use it only here.
 

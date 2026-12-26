@@ -2,7 +2,7 @@
 
 A full node checks that the blocks and transactions it accepts obey Bitcoin’s rules. If you run your own node, you can ask it about payments without handing a list of your addresses to someone else.
 
-![A wallet can ask Bitcoin Core directly or use the web API of a block explorer that indexes a node.](../assets/WalletQueries.svg)
+![A wallet connects to Bitcoin Core](../assets/Wallet-Bitcoin-Core.png)
 
 [Bitcoin Core](https://bitcoincore.org/en/download/) downloads and checks the blockchain during **initial block download** (IBD). Plan for bandwidth, CPU time and storage. A [pruned node](pruned-node.md) can cut the storage requirement.
 

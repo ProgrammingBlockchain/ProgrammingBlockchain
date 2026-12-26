@@ -1,6 +1,6 @@
 ## Mnemonic words (BIP 39)
 
-An extended key is a bit of a nuisance to copy by hand. [BIP 39](https://bips.dev/39/) describes how wallets can encode randomness and a checksum as a list of words called a **mnemonic**.
+As you’ve seen, generating HD keys is easy. Now try copying one by hand. [BIP 39](https://bips.dev/39/) describes how wallets can encode randomness and a checksum as a list of words called a **mnemonic**.
 
 ![A hardware wallet](../assets/Trezor.png)
 

@@ -1,6 +1,10 @@
 ## Spend your coin
 
-Let’s buy Nicolas some coffee and sushi. We’ll pay him 40,000 satoshis from a coin worth 100,000. How do we keep the change?
+Remember the [pizza, sushi and coffee](../introduction/crowdfunding_this_book.md)? Time to feed Nicolas.
+
+Here was the deal. You’d write a transaction by hand, send a little money to Nicolas’s “Coffee and Sushi Wallet” and leave us a message. Your message would appear in the **Hall of the Makers**, ordered by generosity. This would keep Nicolas fed and compliant while writing the rest of the book.
+
+We’ll do the whole thing with practice coins. Nicolas will have to buy his own lunch.
 
 Use a fresh `Program.cs` in the [console project](../introduction/project_setup.md). Copy the blocks in order. The coins and keys exist only in this program. You won’t need a faucet, a block explorer or a wallet.
 
@@ -42,11 +46,17 @@ var payment = network.CreateTransaction();
 payment.Inputs.Add(new TxIn(coin.Outpoint));
 ```
 
-### To whom, and how much?
+### To where?
 
-We have to spend the whole coin. One bitcoin is 100,000,000 satoshis, so our 100,000 satoshis are worth 0.001 BTC.
+See the three little yellow fellows on the right? That’s the Hall of the Makers. We’ll pay 40,000 satoshis to the book.
 
-![A 100,000 satoshi input pays 40,000 to Nicolas, returns 53,000 in change and leaves a fee of 7,000](../assets/Payment.svg)
+![A 100,000 satoshi input pays 40,000 to the book, returns 53,000 in change and leaves 7,000 for the miner](../assets/SpendTx.png)
+
+And see the little red miner at the bottom? Before you read any further, how many outputs do you think we’ll need to pay Nicolas, ourselves and the miner?
+
+### How much?
+
+We have to spend the whole coin. One bitcoin is 100,000,000 satoshis, so the 0.001 BTC in the drawing is our 100,000 satoshis. How do we get our change back?
 
 Let’s use a fresh key for Nicolas and another for our change. We’ll use the fee in the diagram so the numbers are easy to check. A real wallet would estimate a fee based on the transaction’s virtual size and the going fee rate.
 
@@ -62,11 +72,11 @@ payment.Outputs.Add(change, changeKey.PubKey.Hash);
 Console.WriteLine(change.Satoshi); // 53000
 ```
 
-Where’s the output for the miner? There isn’t one. The fee is what’s left over.
+Only two! Where’s the miner’s output? There isn’t one. We spent 100,000 satoshis and created outputs worth 40,000 and 53,000. The 7,000 left over is the fee.
 
 ### Leave a message
 
-The original challenge also asked readers to leave feedback for the book. We’ll keep our note local. An `OP_RETURN` output can carry a short message. It’s unspendable, so give it zero satoshis.
+Now add your personal feedback! An `OP_RETURN` output can carry a short message. It’s unspendable, so give it zero satoshis. Feel free to improve on our very impartial choice of words.
 
 ```cs
 var note = System.Text.Encoding.UTF8.GetBytes("Long live NBitcoin and its makers!");
@@ -77,6 +87,8 @@ Console.WriteLine(payment.Inputs.Count); // 1
 Console.WriteLine(payment.Outputs.Count); // 3
 Console.WriteLine(payment.GetFee(new[] { coin }).Satoshi); // 7000
 ```
+
+Your message will stay in your console. If you’d actually like us to read it, [send it to us here](https://github.com/ProgrammingBlockchain/ProgrammingBlockchain/issues/new).
 
 ### Sign and verify
 
@@ -95,7 +107,7 @@ Console.WriteLine(payment.Inputs[0].ScriptSig);
 Console.WriteLine(verifier.Verify(payment)); // True
 ```
 
-The signature checks out against the coin we supplied. That tells us nothing about whether the coin exists on a blockchain. We made it up! A node would also check its own set of unspent outputs before accepting a payment. Nothing here is broadcast.
+Congratulations, you’ve signed your first transaction! The signature checks out against the coin we supplied. That tells us nothing about whether the coin exists on a blockchain. We made it up! A node would also check its own set of unspent outputs before accepting a payment. Nothing here is broadcast.
 
 ### What did you sign?
 

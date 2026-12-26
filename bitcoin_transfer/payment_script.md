@@ -2,9 +2,11 @@
 
 Look inside a transaction and you won’t find the address you typed into your wallet. You’ll find a short program called the `scriptPubKey`. It sets the conditions for spending that output.
 
+![A transaction output contains a locking script](../assets/ScriptPubKey.png)
+
 Let’s use a fixed public key hash this time so you can compare your results with ours.
 
-![The public key hash in a P2PKH address goes into the scriptPubKey. The network prefix and checksum stay out.](../assets/PaymentScript.svg)
+![A wallet translates an address into a scriptPubKey](../assets/BitcoinAddressToScriptPubKey.png)
 
 ```cs
 using NBitcoin;

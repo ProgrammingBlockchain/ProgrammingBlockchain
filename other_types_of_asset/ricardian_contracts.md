@@ -1,6 +1,6 @@
 ## Ricardian contracts
 
-This example comes from Nicolas Dorier’s original article for the Coinprism blog. It explores a way to tie an Open Assets token to the terms promised by its issuer.
+This part comes from an article I wrote for Coinprism’s blog. It’s here for the curious.
 
 Imagine buying a token that lets you vote in an election. The issuer’s website lists three candidates, A, B and C. You come back tomorrow and discover that someone has replaced C with D. Which list did you agree to?
 

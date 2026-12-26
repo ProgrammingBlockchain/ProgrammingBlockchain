@@ -8,6 +8,8 @@ You’ll need internet access to download [NBitcoin](https://www.nuget.org/packa
 
 [Bitcoin Core](https://bitcoincore.org/en/download/) is optional. We’ll look at running a node in [Create your own wallet](../wallet/README.md).
 
+> **Tip** If disk space is an issue, consider running Bitcoin Core in [pruning mode](../wallet/pruned-node.md). It checks the blocks and then throws away some of the old history.
+
 <!-- navigation -->
 
 ---

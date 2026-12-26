@@ -1,13 +1,13 @@
-/* The HTML book travels as a single file, including its type and color rules. */
+/* The book uses local fonts and travels as a single file. */
 :root {
-  --ink: #152b40;
-  --muted: #485f71;
-  --link: #006b6b;
-  --accent: #985009;
-  --paper: #fff;
-  --tint: #f3f6f8;
-  --edge: #d8e2e8;
-  --selected: #d9eeec;
+  --ink: #2c2925;
+  --muted: #665e55;
+  --link: #885106;
+  --accent: #915013;
+  --paper: #fffefb;
+  --tint: #f6f3eb;
+  --edge: #e3dccd;
+  --selected: #f5e9c9;
   --key: #7235a0;
   --function: #175797;
   --string: #11664d;
@@ -25,14 +25,14 @@
 @media screen {
   :root.dark {
     color-scheme: dark;
-    --ink: #e7eff5;
-    --muted: #b2c6d6;
-    --link: #7adfd4;
-    --accent: #ffbf64;
-    --paper: #101d2c;
-    --tint: #192b3c;
-    --edge: #344b60;
-    --selected: #1b434b;
+    --ink: #f3ecdf;
+    --muted: #c5bcb0;
+    --link: #f1c578;
+    --accent: #ecae70;
+    --paper: #211f1d;
+    --tint: #2b2925;
+    --edge: #49443c;
+    --selected: #49391f;
     --key: #d6adff;
     --function: #8ecbff;
     --string: #98dfb3;
@@ -52,24 +52,23 @@ a:hover { color: var(--accent); }
 :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
 section, pre span[id] { scroll-margin-top: 2rem; }
 h1, h2, h3, h4 {
-  font-family: var(--sans);
-  line-height: 1.2;
+  font-family: var(--serif);
+  line-height: 1.22;
   margin: 1.8em 0 .6em;
   letter-spacing: -.025em;
   text-wrap: balance;
 }
-h1 { font: bold 2.55em/1.1 var(--serif); letter-spacing: -.04em; }
-h2 { font-size: 1.7em; border-top: 1px solid var(--edge); padding-top: 1.1em; }
-h3 { font-size: 1.23em; }
+h1 { font-size: 2.45em; font-weight: normal; letter-spacing: -.035em; }
+h2 { font-size: 1.62em; }
+h3 { font-size: 1.22em; }
 #foreword ~ section { counter-increment: chapter; }
 #foreword ~ section > h1::before {
-  content: "Chapter " counter(chapter, decimal-leading-zero);
+  content: "Chapter " counter(chapter);
   display: block;
-  margin-bottom: .8em;
+  margin-bottom: .4em;
   color: var(--accent);
-  font: bold .85rem var(--sans);
-  letter-spacing: .14em;
-  text-transform: uppercase;
+  font: italic 1.15rem var(--serif);
+  letter-spacing: normal;
 }
 .level1 > h1 + p { font-size: 1.08em; line-height: 1.58; }
 p { margin: 1em 0; }
@@ -78,59 +77,42 @@ li + li { margin-top: .4em; }
 li::marker { color: var(--accent); font-weight: bold; }
 img { max-width: 100%; height: auto; }
 p > img:only-child { display: block; margin: 1.65em auto; }
-section:not(#cover) img {
-  background: #fff;
-  box-sizing: border-box;
-  padding: .5rem;
-  border: 1px solid var(--edge);
-  border-radius: .5rem;
+@media screen {
+  :root:not(.dark) section:not(#cover) img { mix-blend-mode: multiply; }
+  .dark section:not(#cover) img {
+    background: white;
+    box-sizing: border-box;
+    padding: .5rem;
+    border-radius: .25rem;
+  }
 }
-section:not(#cover) img[src^="data:image/svg"] { border: none; padding: 0; }
-blockquote { margin: 1.5em 0; border-left: .2em solid var(--edge); padding-left: 1.2em; color: var(--muted); }
-blockquote:has(p > strong:first-child) {
-  color: var(--ink);
-  background: var(--tint);
-  padding: 1em 1.2em;
-  border-color: var(--link);
-  border-radius: 0 .4em .4em 0;
-}
-blockquote:has(p > strong:first-child) p { margin: 0; }
-blockquote p > strong:first-child {
-  display: block;
-  color: var(--link);
-  font: bold .8em var(--sans);
-  letter-spacing: .09em;
-  text-transform: uppercase;
-  margin-bottom: .4em;
-}
+blockquote { margin: 1.5em 0; padding-left: 1.1em; border-left: 2px solid var(--edge); color: var(--muted); }
+blockquote:has(p > strong:first-child) { border-color: #ca983c; color: var(--ink); }
+blockquote p > strong:first-child { color: var(--accent); font-style: italic; margin-right: .35em; }
 table { border-collapse: collapse; width: 100%; margin: 1.5em 0; font-size: .92em; overflow-wrap: normal; }
 th, td { padding: .55em .7em; border-bottom: 1px solid var(--edge); text-align: left; vertical-align: top; }
 th { font: 650 .95em var(--sans); background: var(--tint); }
 
-/* Keep the edition, title and art together. The credits stay selectable. */
-#cover { display: flex; flex-direction: column; text-align: center; }
-#cover h1, #cover h1 + p, #cover p:has(img) {
-  margin: 0;
-  color: #fffaf0;
-  background: #0b1e32;
-  print-color-adjust: exact;
+/* Keep the original coin and the authors' bylines together as a title page. */
+#cover { display: flex; flex-direction: column; align-items: center; text-align: center; }
+#cover p:has(img) { order: -1; margin: 0; }
+#cover img:only-child { margin: 0 auto 1.2rem; width: 8rem; }
+#cover h1 { margin: 0; font-size: clamp(2rem, 4.6vw, 3.5rem); line-height: 1.07; }
+#cover h1 + p { margin: 1rem 0 1.6rem; color: var(--accent); font-size: 1.12em; }
+#cover h1 + p::before, #cover h1 + p::after {
+  content: "";
+  display: inline-block;
+  border-top: 1px solid #caa65c;
+  width: 2em;
+  vertical-align: middle;
+  margin-inline: .75em;
 }
-#cover h1 { font-size: clamp(2rem, 5.1vw, 3.65rem); padding: .25em 5% .35em; }
-#cover h1 + p {
-  order: -1;
-  padding-top: 2.3rem;
-  color: #ffc36c;
-  font: 650 .8rem var(--sans);
-  letter-spacing: .18em;
-  text-transform: uppercase;
-  border-radius: .75rem .75rem 0 0;
-}
-#cover em { font-style: normal; }
-#cover p:has(img) { border-radius: 0 0 .75rem .75rem; overflow: hidden; margin-bottom: 1.45rem; }
-#cover img:only-child { margin: 0; width: 100%; mask-image: linear-gradient(transparent, black 16%); }
-#cover p { margin: .3rem 0; font: 1rem/1.5 var(--sans); color: var(--muted); }
-#cover strong { color: var(--ink); }
-#cover p:last-child { font-size: .87rem; margin-top: .95rem; }
+#cover p { font-size: .92em; line-height: 1.55; color: var(--muted); margin: .55em auto; text-wrap: balance; }
+#cover p::first-line { font-style: italic; }
+#cover strong { font-size: 1.18em; font-style: normal; color: var(--ink); }
+#cover p:last-child { font-size: 1.14em; margin: 1.7em auto 0; color: var(--ink); }
+#foreword { border-top: 1px solid var(--edge); margin-top: 3em; }
+#foreword h1 { margin-top: .8em; }
 
 /* Pandoc emits a span per code line. Allow wraps even inside a long literal. */
 code { font: .86em/1.55 var(--mono); }
@@ -144,8 +126,7 @@ code span.st, code span.ch { color: var(--string); }
 pre {
   padding: 1em;
   background: var(--tint);
-  border: 1px solid var(--edge);
-  border-radius: .5rem;
+  border-radius: .25rem;
   font-size: .97em;
   line-height: 1.35;
   tab-size: 4;
@@ -162,25 +143,23 @@ nav > ul > li { font-weight: 650; }
 nav > ul > li:nth-child(n+3) { margin-top: .95em; counter-increment: item; }
 nav > ul > li:nth-child(n+3) > a { padding-left: 2.75em; }
 nav > ul > li:nth-child(n+3) > a::before {
-  content: counter(item, decimal-leading-zero);
+  content: counter(item) ".";
   position: absolute;
   left: .85em;
   color: var(--accent);
-  font: 600 .95em/1.5 var(--mono);
+  font: italic 1.08em/1.3 var(--serif);
 }
 nav a {
   position: relative;
   display: block;
   color: var(--ink);
   padding: .45em .8em;
-  border-radius: .4em;
   text-decoration: none;
 }
 nav ul ul a { padding-left: 2.75em; color: var(--muted); font-weight: 400; }
 nav a:hover { color: var(--link); text-decoration: underline; }
-nav a[aria-current] { color: var(--link); background: var(--selected); font-weight: 650; }
-
 @media screen {
+  nav a[aria-current] { color: var(--link); box-shadow: inset 3px 0 #c69432; font-weight: 650; }
   button {
     display: grid;
     place-items: center;
@@ -217,9 +196,7 @@ nav a[aria-current] { color: var(--link); background: var(--selected); font-weig
     border: 1px solid var(--edge);
     border-width: 0 1px 1px 0;
     box-sizing: border-box;
-    font: .88rem var(--sans);
-    text-transform: uppercase;
-    letter-spacing: .1em;
+    font: 1.2rem var(--serif);
   }
   .reader-bar::after {
     content: "";
@@ -228,7 +205,7 @@ nav a[aria-current] { color: var(--link); background: var(--selected); font-weig
     right: 0;
     left: var(--rail);
     height: 3px;
-    background: #e89225;
+    background: #c69432;
     transform-origin: left;
     transform: scaleX(var(--progress, 0));
   }
@@ -296,9 +273,10 @@ nav a[aria-current] { color: var(--link); background: var(--selected); font-weig
   section, pre span[id] { scroll-margin-top: calc(var(--bar) + 1rem); }
   h1 { font-size: 2.05em; }
   h2 { font-size: 1.55em; }
-  #cover h1 { font-size: clamp(1.7rem, 7.4vw, 3.5rem); }
-  #cover h1 + p { padding-top: 1.55rem; font-size: .72rem; }
-  #cover p { font-size: .94rem; text-wrap: balance; }
+  #cover h1 { font-size: clamp(1.9rem, 8.5vw, 3.3rem); }
+  #cover img:only-child { width: 6.25rem; }
+  #cover h1 + p { font-size: 1.05em; margin-bottom: 1rem; }
+  #cover p:last-child { font-size: 1.05em; }
   table { font-size: .86em; }
   th, td { padding: .38em; }
   pre { font-size: .94em; padding: .85em; }
@@ -308,9 +286,9 @@ nav a[aria-current] { color: var(--link); background: var(--selected); font-weig
 @page {
   size: A4;
   margin: 19mm 18mm;
-  @top-left { content: "Programming the Blockchain in C#"; font: 9pt var(--sans); color: #485f71; }
-  @top-right { content: "Community Edition"; font: 9pt var(--sans); color: #485f71; }
-  @bottom-center { content: counter(page); font: 9pt var(--sans); color: #485f71; }
+  @top-left { content: "Programming the Blockchain in C#"; font: 9pt var(--sans); color: #665e55; }
+  @top-right { content: "Community Edition"; font: 9pt var(--sans); color: #665e55; }
+  @bottom-center { content: counter(page); font: 9pt var(--sans); color: #665e55; }
 }
 
 @page :first {
@@ -320,21 +298,25 @@ nav a[aria-current] { color: var(--link); background: var(--selected); font-weig
 }
 
 @media print {
+  :root { --paper: white; }
   body { padding: 0; font-size: 11pt; line-height: 1.45; }
   body > section, nav { max-width: none; }
   .reader-bar, #notice, .copy { display: none; }
   .level1, nav { break-before: page; }
-  #cover { break-before: auto; padding-top: 20mm; }
-  #cover h1 { font-size: 36pt; padding: 5mm 5% 10mm; box-shadow: 0 1px #0b1e32, 0 -1px #0b1e32; }
-  #cover h1 + p { padding-top: 19mm; }
-  #cover p:has(img) { margin-bottom: 14mm; }
-  #cover p { font-size: 12pt; margin: 2mm auto; }
-  #cover p:last-child { margin-top: 12mm; }
+  #cover { break-before: auto; padding-top: 15mm; }
+  #cover img:only-child { width: 39mm; margin-bottom: 10mm; }
+  #cover h1 { font-size: 36pt; padding-inline: 5%; }
+  #cover h1 + p { margin: 7mm 0 11mm; }
+  #cover p { font-size: 12pt; margin: 3mm auto; }
+  #cover p:last-child { margin-top: 15mm; }
+  #foreword { border: 0; margin-top: 0; }
+  #foreword h1 { margin-top: 0; }
   h1, h2, h3, h4 { break-after: avoid; }
   h1 { margin-top: 0; }
   h2 { margin-top: 1.25em; padding-top: .7em; }
   h3 { margin-top: 1em; }
   pre, img, tr, blockquote, div.sourceCode { break-inside: avoid; }
+  p:has(+ p > img:only-child) { break-after: avoid; }
   p, li { widows: 2; orphans: 2; }
   pre { font-size: 10.5pt; }
   pre, pre.sourceCode, div.sourceCode { overflow: visible !important; }
@@ -343,7 +325,6 @@ nav a[aria-current] { color: var(--link); background: var(--selected); font-weig
   nav h2 { column-span: all; font: bold 24pt var(--serif); }
   nav li { break-inside: avoid; }
   nav a { padding: .19em 0; }
-  nav a[aria-current] { background: none; color: inherit; font-weight: inherit; }
   nav > ul > li:nth-child(n+3) > a::before { left: 0; }
   nav > ul > li:nth-child(n+3) > a, nav ul ul a { padding-left: 2em; }
   a { color: inherit; }

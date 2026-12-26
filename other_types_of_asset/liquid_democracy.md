@@ -8,15 +8,23 @@ We need two kinds of assets. A **Power Coin** represents an ongoing right to vot
 
 The founder (let’s call him Boss) issues Power Coins. In our diagrams they’re purple.
 
-In the original example, Alice bought two Power Coins. She kept one and transferred the other to Satoshi.
+![Power Coins represent voting power](../assets/PowerCoin.png)
 
-![Alice receives two Power Coins from Boss, keeps one and sends one to Satoshi.](../assets/VotingPower.svg)
+Let’s say three people are interested, Satoshi, Alice and Bob. (Yes, them again.)
+
+Alice buys two Power Coins. She keeps one and transfers the other to Satoshi.
+
+![Alice receives two Power Coins](../assets/Power2Alice.png)
+
+![Alice transfers one Power Coin to Satoshi](../assets/PowerCoin2.png)
 
 We’ll start from that ownership snapshot and simulate a single vote locally. Go back to [Unit tests](unit_tests.md) if you want to model how the Power Coins changed hands.
 
 ### Running a vote
 
 Boss wants to borrow money to buy new production machinery. He issues a new asset for this proposal. Alice and Satoshi each receive one ballot.
+
+![One Voting Coin each for Alice and Satoshi](../assets/PowerCoin3.png)
 
 ```cs
 using NBitcoin;
@@ -50,6 +58,8 @@ repo.Transactions.Put(ballots);
 
 Alice trusts Bob’s judgment on finance, so she transfers her Voting Coin to him. For clarity, we’ll leave fees out of this simulation.
 
+![Alice delegates her ballot to Bob](../assets/PowerCoin4.png)
+
 ```cs
 var aliceVote = ColoredCoin.Find(ballots, repo)
     .Single(c => c.ScriptPubKey == alice.PubKey.Hash.ScriptPubKey);
@@ -65,7 +75,7 @@ repo.Transactions.Put(delegation);
 
 Boss announces separate destinations for yes and no. Satoshi is too busy to vote. Bob votes yes. Notice where we look up Bob’s coin. He received it in the **delegation**, after the initial distribution.
 
-![Bob casts Alice’s delegated ballot for yes. Satoshi’s ballot stays uncast.](../assets/Ballots.svg)
+![Bob sends the delegated Voting Coin to the yes destination](../assets/PowerCoin5.png)
 
 ```cs
 var yes = new Key().PubKey.Hash;

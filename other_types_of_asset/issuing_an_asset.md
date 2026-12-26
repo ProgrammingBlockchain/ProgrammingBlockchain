@@ -1,6 +1,12 @@
 ## Issuing an asset
 
-Let’s bring back the book’s imaginary currency, **BlockchainProgramming coins**. In the original experiment a reader earned a coin for supporting the book and a bonus for saying something nice. We’ll issue ten to Nicolas in a local test.
+For the purpose of this exercise, I will issue **BlockchainProgramming coins**.
+
+Remember the [Hall of the Makers](../bitcoin_transfer/spend_your_coin.md)? Back then, you got one BlockchainProgramming coin for every 0.004 bitcoin you sent me.
+
+**One more** if you added some kind words.
+
+Let’s see how I’d code that. We’ll issue ten to Nicolas in our console app. No need to send us anything.
 
 ### The issuance coin
 
@@ -48,11 +54,11 @@ The asset quantity is ten. The bitcoin amount in Nicolas’s output is measured 
 
 ### What did the wallet see?
 
-In the original experiment the book and Nicolas shared a wallet. Bitcoin Core showed the bitcoin effect of the transaction.
+My Bitcoin wallet had both the book address and the “Nico” address. Here’s what Bitcoin Core showed me when I sent myself the coins.
 
 ![The original transaction in Bitcoin Core](../assets/NicoWallet.png)
 
-An Open Assets wallet such as Coinprism also understood the marker.
+Where are my ten BlockchainProgramming coins? Here’s the very same transaction in Coinprism, a wallet that understood the Open Assets marker.
 
 ![The historical Coinprism view of the issued asset](../assets/Coinprism.png)
 

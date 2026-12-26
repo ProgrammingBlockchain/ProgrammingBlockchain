@@ -1,10 +1,14 @@
 ## Why C#?
 
-We wanted a language that lets you ask a question like “Where does this coin go?” and start answering it in a few lines of code. Nicolas Dorier, one of the authors, built [NBitcoin](https://github.com/MetacoSA/NBitcoin) to put the pieces of Bitcoin within reach of a C# programmer.
+The .NET framework is popular in corporate environments. We also believe this is the perfect tool for startups and hobbyists.
 
-The [.NET SDK](https://dotnet.microsoft.com/download) gives us the same compiler and command line on Windows, macOS and Linux. C# also lets us give an amount, an address and a transaction ID different types. If we pass one where the program expects another, the compiler can catch the mix-up before we run it.
+* Everything from the compiler to the core runtime is open source.
+* The same [.NET SDK](https://dotnet.microsoft.com/download) runs our examples on Windows, macOS and Linux.
+* C# is closely related to Java and C++. If you’ve used either one, you should be able to follow along.
+* Nicolas Dorier, one of the authors of this book, created [NBitcoin](https://github.com/MetacoSA/NBitcoin), the .NET Bitcoin framework.
+* Every person I met who learned about C# will tell you it is the best language out there, even if it is not the one they are using at the moment.
 
-C# is our go-to language for any project, for fun or profit.
+It is our go-to language for any project, for fun or profit.
 
 > **Fact** We have not been paid by Microsoft. It’s not too late to change that.
 

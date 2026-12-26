@@ -2,7 +2,7 @@
 
 How does one wallet hand a private key to another? One format you’ll encounter in older wallets is **Wallet Import Format** (WIF). NBitcoin calls this representation a `BitcoinSecret`.
 
-![WIF encodes the network prefix, private key and optional compression marker with Base58Check](../assets/WalletImport.svg)
+![A private key encoded as a BitcoinSecret](../assets/BitcoinSecret.png)
 
 WIF uses Base58Check to encode the key, a network prefix and, for compressed public keys, a marker. Anyone who can read the string can use the key. Keep it out of logs, screenshots and source control.
 
