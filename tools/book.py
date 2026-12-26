@@ -116,7 +116,8 @@ def build(entries):
     output = ROOT / "_book"
     output.mkdir(exist_ok=True)
     formats = {
-        "html": ["--embed-resources", "--css=tools/reader.css", "--include-after-body=tools/reader.html"],
+        "html": ["--section-divs", "--embed-resources",
+                 "--css=tools/reader.css", "--include-after-body=tools/reader.html"],
         "epub": ["--epub-title-page=false", "--css=tools/ebook.css"],
     }
     for ext, options in formats.items():

@@ -58,7 +58,7 @@ spending.Inputs[0].ScriptSig = proof + OpcodeType.OP_0 + redeemBytes;
 Console.WriteLine(input.VerifyScript(coin, out _)); // True
 ```
 
-**Exercise** Change the answer you push in the first branch while leaving the hash in the redeem script alone. Does the second branch still work?
+> **Exercise** Change the answer you push in the first branch while leaving the hash in the redeem script alone. Does the second branch still work?
 
 <!-- navigation -->
 

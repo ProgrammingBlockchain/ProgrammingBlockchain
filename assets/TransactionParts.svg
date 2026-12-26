@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="338" viewBox="0 0 720 338">
+  <title>How a spending input finds an output</title>
+  <desc>The input’s PrevOut is the outpoint. The transaction ID and output index identify the TxOut that holds the amount and locking script.</desc>
+  <rect width="720" height="338" rx="14" fill="#f4f7f9"/>
+  <g stroke-width="2.5" stroke="#34928f" fill="#fff">
+    <rect x="28" y="26" width="246" height="102" rx="10"/>
+    <rect x="348" y="26" width="344" height="102" rx="10"/>
+    <rect x="348" y="210" width="344" height="102" rx="10"/>
+  </g>
+  <g stroke="#196d74" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M284 77H332M319 64L332 77L319 90"/>
+    <path d="M520 139V195M506 181L520 195L534 181"/>
+  </g>
+  <g font-family="Arial, sans-serif" text-anchor="middle" fill="#132c42" font-size="24">
+    <text x="151" y="67" fill="#096466" font-size="28" font-weight="bold">TxIn</text>
+    <text x="151" y="104">PrevOut</text>
+    <text x="520" y="67" fill="#096466" font-size="28" font-weight="bold">OutPoint</text>
+    <text x="520" y="104">Transaction ID + index</text>
+    <text x="444" y="177">identifies</text>
+    <text x="520" y="251" fill="#096466" font-size="28" font-weight="bold">TxOut</text>
+    <text x="520" y="288">Value + scriptPubKey</text>
+    <text x="151" y="252" font-weight="bold">Previous</text>
+    <text x="151" y="284" font-weight="bold">transaction</text>
+    <path d="M255 261H348" stroke="#788e9f" stroke-width="3" stroke-dasharray="6 6"/>
+  </g>
+</svg>

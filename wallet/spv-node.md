@@ -8,13 +8,7 @@ A **Simplified Payment Verification** (SPV) client follows block headers, checki
 
 Imagine a block with four transaction IDs, A through D. Each pair is hashed together. The pair of results is hashed again to produce the root.
 
-```text
-             Root
-           /      \
-        H(A,B)   H(C,D)
-        /   \     /   \
-       A     B   C     D
-```
+![The root combines H(A,B) with H(C,D). For payment C, the proof supplies H(A,B) and D.](../assets/MerkleProof.svg)
 
 If your payment is **C**, you need only **D**, **H(A,B)** and the left or right position of each sibling. Combine C with D, then combine that result with H(A,B) on the left. Compare the result with the root in the header you already checked. The missing siblings and their positions form a **Merkle proof**.
 
@@ -55,7 +49,7 @@ Early lightweight wallets sent [Bloom filters](https://bips.dev/37/) to peers to
 
 [Compact block filters](https://bips.dev/157/) reverse the direction. The wallet downloads a [filter for each block](https://bips.dev/158/), checks it locally and fetches blocks that might contain a payment. A peer can still learn from those block requests. [Neutrino](https://github.com/lightninglabs/neutrino) is an implementation of this approach.
 
-**Exercise** Request a proof for A instead of C, but keep checking for C. Which of the three results changes?
+> **Exercise** Request a proof for A instead of C, but keep checking for C. Which of the three results changes?
 
 <!-- navigation -->
 

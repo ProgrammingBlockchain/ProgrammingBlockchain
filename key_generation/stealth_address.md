@@ -6,11 +6,11 @@ What if you wanted to publish just one donation address but receive each payment
 
 In Dark Wallet terminology, here are the different actors:
 
-*   The **Payer** knows the **StealthAddress** of the **Receiver**.
+*   The **Payer** knows the `stealthAddress` of the **Receiver**.
 *   The **Receiver** knows the **Spend Key**, a secret that will allow him to spend the coins he receives from such a transaction.
 *   **Scanner** knows the **Scan Key**, a secret that allows him to detect the transactions that belong to the **Receiver**.
 
-The rest is operational details. Underneath, this **StealthAddress** is composed of one or several **Spend PubKey**s (for multi sig), and one **Scan PubKey**.
+The rest is operational details. Underneath, this `stealthAddress` is composed of one or several **Spend PubKey**s (for multi sig), and one **Scan PubKey**.
 
 ![Public scan and spending keys form the stealth address](../assets/StealthAddress.png)
 
@@ -31,7 +31,7 @@ The **payer** uses the stealth address and a temporary key (the **ephemeral key*
 
 ![The payer derives a destination using an ephemeral key](../assets/EphemKey.png)
 
-Then, they will package the **Ephem PubKey** in a **Stealth Metadata** object embedded in the OP_RETURN of the transaction (as we did for the first challenge)
+Then, they will package the **Ephem PubKey** in a **Stealth Metadata** object embedded in the `OP_RETURN` of the transaction (as we did for the first challenge)
 
 They will also add the output to the generated bitcoin address. (the address of the **Stealth pub key**)
 
@@ -44,7 +44,7 @@ stealthAddress.SendTo(transaction, Money.Coins(1.0m), ephemKey);
 Console.WriteLine(transaction);
 ```
 
-The creation of the **EphemKey** is an implementation detail and you can omit it as NBitcoin will generate one automatically:
+The creation of the `ephemKey` is an implementation detail and you can omit it as NBitcoin will generate one automatically:
 
 ```cs
 transaction = Network.Main.CreateTransaction();
@@ -76,7 +76,7 @@ Console.WriteLine(transaction);
 
 Then the payer adds and signs the inputs, then sends the transaction on the network.
 
-The **Scanner** knowing the **StealthAddress** and the **Scan Key** can recover the **Stealth PubKey** and the expected **BitcoinAddress** payment.
+The **Scanner** knowing the `stealthAddress` and the **Scan Key** can recover the **Stealth PubKey** and the expected `BitcoinAddress` payment.
 
 ![The scanner checks outputs for a matching payment](../assets/ScannerRecover.png)
 
@@ -88,7 +88,7 @@ The **Receiver** can then get the private key of the address with their **Spend 
 
 The scan key let a service watch for payments while the receiver kept the spending key offline.
 
-It should be noted that a **StealthAddress** can have multiple **spend pubkeys**, in which case, the address represents a multi sig.
+It should be noted that a `stealthAddress` can have multiple **spend pubkeys**, in which case, the address represents a multi sig.
 
 The payer still knows which destination they used. Later spending patterns can reveal connections between payments, too. The point of the design was to avoid repeating the same destination for every payment.
 

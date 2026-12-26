@@ -40,7 +40,7 @@ Console.WriteLine(tx);
 
 Look at the position of the `OP_RETURN` marker. Open Assets interprets colored outputs **before** the marker as issuances and those **after** it as transfers.
 
-**Exercise** Send four units instead of ten. Find the extra output that returns the remaining six to Nicolas.
+> **Exercise** Send four units instead of ten. Find the extra output that returns the remaining six to Nicolas.
 
 <!-- navigation -->
 

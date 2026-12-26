@@ -44,7 +44,7 @@ Console.WriteLine(copy.GetHash() == transaction.GetHash()); // True
 
 ### Output and outpoint
 
-![A TxOut contains a value and a scriptPubKey](../assets/TxOut.png)
+![An input’s PrevOut identifies an earlier output by transaction ID and index. That output contains the value and scriptPubKey.](../assets/TransactionParts.svg)
 
 A `TxOut` holds an amount and a script that specifies how the output can be spent.
 
@@ -57,8 +57,6 @@ Console.WriteLine(output.ScriptPubKey.GetDestinationAddress(network) == null); /
 
 That’s 50 BTC. This script contains a public key followed by `OP_CHECKSIG`. We’ll look at [pay to public key](../other_types_of_ownership/p2pk[h]_pay_to_public_key_[hash].md) later. The genesis reward is a special case and can’t be spent.
 
-![An OutPoint identifies an output by transaction ID and index](../assets/OutPoint.png)
-
 An **outpoint** tells us *which* output we mean. It pairs the transaction ID with the output’s zero-based position. Even if two outputs pay the same amount to the same address, their indices distinguish them.
 
 ```cs
@@ -68,8 +66,6 @@ Console.WriteLine(outpoint.N); // 0
 ```
 
 ### Input
-
-![A TxIn refers to a previous output](../assets/TxIn.png)
 
 An ordinary `TxIn` points to a previous output through `PrevOut`. To find the amount being spent, look up that output. The input itself doesn’t contain the amount.
 
@@ -94,7 +90,7 @@ var paid = Money.Coins(13.19683492m);
 Console.WriteLine((spent - paid).Satoshi); // 20000
 ```
 
-**Exercise** Suppose the transaction paid a second output of 15,000 satoshis without changing anything else. How much would the miner collect from it? In [Spend your coin](spend_your_coin.md) we’ll have NBitcoin calculate the fee from the actual outputs.
+> **Exercise** Suppose the transaction paid a second output of 15,000 satoshis without changing anything else. How much would the miner collect from it? In [Spend your coin](spend_your_coin.md) we’ll have NBitcoin calculate the fee from the actual outputs.
 
 <!-- navigation -->
 

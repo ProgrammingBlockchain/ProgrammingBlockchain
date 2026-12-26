@@ -1,10 +1,8 @@
-<p align="center">
-  <img src="assets/bitcoin.png" width="96" alt="">
-</p>
-
 # Programming the Blockchain in C#
 
-By [Nicolas Dorier, Bill Strait and nopara73](cover.md) · Community Edition
+By [Nicolas Dorier, Bill Strait and nopara73](cover.md) · *Community Edition*
+
+![A gold Bitcoin block linked to four blue blocks](assets/Blocks.svg)
 
 What does your wallet actually do when you hit **Send**? In this book you’ll build a Bitcoin transaction by hand in C# with [NBitcoin](https://github.com/MetacoSA/NBitcoin). You’ll follow a coin from one transaction to the next, work out where the change goes and see what a signature proves.
 

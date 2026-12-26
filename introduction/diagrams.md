@@ -1,8 +1,8 @@
 ## Diagrams
 
-Follow the arrows into each picture. In the first step below, the key and the password both point to the padlock. In the second step, the padlock and the same password point to the key at the bottom.
+Read each row from left to right. The plus sign joins the two inputs. The arrow points to the result.
 
-![A key and a password produce an encrypted key. The encrypted key and the same password recover the original key.](../assets/encrypted_key.png)
+![A key and a password produce an encrypted key. The encrypted key and the same password recover the original key.](../assets/KeyEncryption.svg)
 
 | Step | What you start with | What you get |
 | --- | --- | --- |

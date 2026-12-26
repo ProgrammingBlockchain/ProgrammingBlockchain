@@ -32,7 +32,7 @@ Console.WriteLine(root.Neuter() == otherRoot.Neuter()); // False
 
 You get a different wallet without an error. Even a small typo in the passphrase can make a wallet look empty. A device PIN unlocks a device and plays a different role from a BIP 39 passphrase.
 
-**Exercise** Derive the first receiving address from `root`, `sameRoot` and `otherRoot` using the same path. Which two should match?
+> **Exercise** Derive the first receiving address from `root`, `sameRoot` and `otherRoot` using the same path. Which two should match?
 
 <!-- navigation -->
 

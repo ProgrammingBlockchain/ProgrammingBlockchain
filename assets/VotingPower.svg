@@ -1,0 +1,25 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="720" height="216" viewBox="0 0 720 216">
+  <title>Allocating two Power Coins</title>
+  <desc>Boss issues two Power Coins to Alice. She keeps one and transfers one to Satoshi.</desc>
+  <rect width="720" height="216" rx="14" fill="#f4f7f9"/>
+  <defs>
+    <g id="coin" fill="#7242a4">
+      <circle r="24"/>
+      <path d="M0-14V14M-11-9H5A6 6 0 0 1 5 3H-6M-6-9V9" stroke="white" stroke-width="3" fill="none"/>
+    </g>
+  </defs>
+  <g stroke="#196d74" stroke-width="5" fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M132 93H216M202 79L216 93L202 107"/>
+    <path d="M368 93H417V54H488M474 40L488 54L474 68M417 93V162H488M474 148L488 162L474 176"/>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="26" text-anchor="middle" font-weight="bold" fill="#132c42">
+    <text x="75" y="103">Boss</text>
+    <text x="296" y="154">Alice</text>
+    <text x="624" y="63">Alice</text>
+    <text x="624" y="171">Satoshi</text>
+  </g>
+  <use xlink:href="#coin" x="268" y="93"/>
+  <use xlink:href="#coin" x="324" y="93"/>
+  <use xlink:href="#coin" x="534" y="54"/>
+  <use xlink:href="#coin" x="534" y="162"/>
+</svg>

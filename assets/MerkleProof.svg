@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="392" viewBox="0 0 720 392">
+  <title>A Merkle proof for transaction C</title>
+  <desc>Combine C with D to obtain H(C,D). Combine H(A,B) on its left with H(C,D) on its right to obtain the root.</desc>
+  <rect width="720" height="392" rx="14" fill="#f4f7f9"/>
+  <g fill="none" stroke-width="5" stroke-linejoin="round">
+    <path d="M102 241V214H274V241M188 214V190" stroke="#98aebc" stroke-dasharray="7 6"/>
+    <path d="M188 126V100H360V77M618 241V214H532V190" stroke="#ba600e"/>
+    <path d="M446 241V214H532V190M532 126V100H360V77" stroke="#0a7775"/>
+  </g>
+  <g stroke-width="3">
+    <rect x="278" y="20" width="164" height="57" rx="10" fill="#122e45"/>
+    <g fill="#fff0cd" stroke="#ba600e">
+      <rect x="105" y="126" width="166" height="64" rx="10"/>
+      <rect x="570" y="241" width="96" height="64" rx="10"/>
+    </g>
+    <rect x="449" y="126" width="166" height="64" rx="10" fill="#fff" stroke="#0a7775"/>
+    <rect x="398" y="241" width="96" height="64" rx="10" fill="#096466"/>
+    <g fill="#fff" stroke="#a7bac7">
+      <rect x="54" y="241" width="96" height="64" rx="10"/>
+      <rect x="226" y="241" width="96" height="64" rx="10"/>
+    </g>
+  </g>
+  <g font-family="Arial, sans-serif" text-anchor="middle" font-size="28" fill="#132c42" font-weight="bold">
+    <text x="360" y="58" fill="#fff">Root</text>
+    <text x="188" y="167">H(A,B)</text>
+    <text x="532" y="167">H(C,D)</text>
+    <text x="102" y="283">A</text>
+    <text x="274" y="283">B</text>
+    <text x="446" y="283" fill="#fff">C</text>
+    <text x="618" y="283">D</text>
+    <g font-size="23">
+      <text x="188" y="359" fill="#824107">Proof · H(A,B) and D</text>
+      <text x="532" y="359" fill="#096466">Your payment · C</text>
+    </g>
+  </g>
+</svg>

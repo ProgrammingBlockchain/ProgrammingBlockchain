@@ -44,9 +44,9 @@ payment.Inputs.Add(new TxIn(coin.Outpoint));
 
 ### To whom, and how much?
 
-We have to spend the whole coin. One bitcoin is 100,000,000 satoshis, so the 0.001 BTC in the original diagram is our 100,000 satoshis.
+We have to spend the whole coin. One bitcoin is 100,000,000 satoshis, so our 100,000 satoshis are worth 0.001 BTC.
 
-![A 100,000 satoshi input pays 40,000 to the book, returns 53,000 in change and leaves 7,000 for the miner](../assets/SpendTx.png)
+![A 100,000 satoshi input pays 40,000 to Nicolas, returns 53,000 in change and leaves a fee of 7,000](../assets/Payment.svg)
 
 Let’s use a fresh key for Nicolas and another for our change. We’ll use the fee in the diagram so the numbers are easy to check. A real wallet would estimate a fee based on the transaction’s virtual size and the going fee rate.
 
@@ -108,7 +108,7 @@ Console.WriteLine(verifier.Verify(altered)); // False
 Console.WriteLine(verifier.Verify(payment)); // True
 ```
 
-**Exercise** Change the price *before* signing. Which output changes along with it? Predict the new change amount, then run the program again.
+> **Exercise** Change the price *before* signing. Which output changes along with it? Predict the new change amount, then run the program again.
 
 <!-- navigation -->
 

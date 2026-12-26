@@ -47,9 +47,7 @@ The web server can issue an invoice using `onServer`. The wallet can find the co
 
 A key can have children and those children can have children of their own. The route from one key to another is a **derivation path**.
 
-![Deriving a child by index](../assets/Derive1.png)
-
-![Deriving a grandchild](../assets/Derive2.png)
+![The path 1/1 follows child 1 of the root and then child 1 of that child. Each level starts at index 0.](../assets/KeyPath.svg)
 
 Let’s take the second child of the second child. Remember, indices start at zero.
 
@@ -58,8 +56,6 @@ var stepByStep = masterKey.Derive(1).Derive(1);
 var byPath = masterKey.Derive(new KeyPath("1/1"));
 Console.WriteLine(stepByStep.Neuter() == byPath.Neuter()); // True
 ```
-
-![A KeyPath combines the two derivation steps](../assets/DeriveKeyPath.png)
 
 ### Separate the departments
 
@@ -79,7 +75,7 @@ Console.WriteLine(order.PubKey == paymentKey.PrivateKey.PubKey); // True
 
 In this toy scheme, `1'` means Accounting, `5` is a customer and `50` is a payment. The two steps below Accounting are ordinary, non-hardened steps, so the invoicing server can derive them. See [BIP 44](https://bips.dev/44/) for a standard way of organizing wallet accounts.
 
-**Exercise** Generate an address for payment 51 on both sides. What information does the server need to keep so it doesn’t issue the same address twice?
+> **Exercise** Generate an address for payment 51 on both sides. What information does the server need to keep so it doesn’t issue the same address twice?
 
 <!-- navigation -->
 

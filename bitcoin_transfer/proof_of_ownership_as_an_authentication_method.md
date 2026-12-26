@@ -38,7 +38,7 @@ var signature = "H1jiXPzun3rXi0N9v9R5fAWrfEae9WPmlL5DJBj1eTStSvpKdRR8Io6/uT9tGH/
 Console.WriteLine(book.VerifyBIP322(message, signature)); // True
 ```
 
-**Exercise** Change the capitalization of one word and run the check again. What does the original signature tell you about who controls that address *today*?
+> **Exercise** Change the capitalization of one word and run the check again. What does the original signature tell you about who controls that address *today*?
 
 <!-- navigation -->
 

@@ -2,7 +2,7 @@
 
 *Community Edition*
 
-![Bitcoin](assets/bitcoin.png)
+![A gold Bitcoin block linked to four blue blocks](assets/Blocks.svg)
 
 **Nicolas Dorier** · Creator of NBitcoin, the .NET Bitcoin framework
 

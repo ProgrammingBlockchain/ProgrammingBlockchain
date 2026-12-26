@@ -2,8 +2,6 @@
 
 A block explorer connects to a node, indexes blockchain data and lets you ask questions such as “Which outputs pay this script?” You can host the index yourself or ask a third party.
 
-![A wallet queries a web service connected to a node](../assets/Wallet-Explorer.png)
-
 A hosted service is convenient. It can also link the addresses you query, omit payments or give you stale information. A service that only watches for incoming payments has no need for your private keys.
 
 ### Tracking a shop’s invoices
@@ -40,7 +38,7 @@ The second request must pick another coin or wait. This works only for callers s
 
 What happens if the connection drops just after you send a signed transaction? The node might have accepted it. Look up the saved transaction ID and reconcile the wallet’s state before releasing the reservation or building a replacement. Blindly creating another payment with different inputs could pay the same invoice twice.
 
-**Exercise** Make both requests refer to the same order. How would you return the existing result to a caller who retried after a timeout?
+> **Exercise** Make both requests refer to the same order. How would you return the existing result to a caller who retried after a timeout?
 
 <!-- navigation -->
 

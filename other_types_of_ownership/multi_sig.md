@@ -38,7 +38,7 @@ received.Outputs.Add(Money.Satoshis(100_000), scriptPubKey);
 Coin coin = received.Outputs.AsCoins().Single();
 ```
 
-![The coin combines an outpoint with its output](../assets/coin.png)
+![A Coin combines an OutPoint, which identifies the output, with the TxOut, which holds its value and scriptPubKey.](../assets/CoinParts.svg)
 
 Nicolas is owed 99,000 satoshis. The remaining 1,000 will pay the fee. We’ll put the unsigned transaction and the information needed to sign it into a **partially signed Bitcoin transaction** (PSBT), the format defined in [BIP 174](https://bips.dev/174/).
 
@@ -91,7 +91,7 @@ Console.WriteLine(builder.Verify(parallelPayment)); // True
 
 The PSBT is what the signers exchange. The extracted transaction is what a wallet would send to a node. These examples stay offline because our funding input is fictional.
 
-**Exercise** Have Satoshi sign instead of Bob. Then try combining two copies of Alice’s reply. How many distinct signatures do you get?
+> **Exercise** Have Satoshi sign instead of Bob. Then try combining two copies of Alice’s reply. How many distinct signatures do you get?
 
 <!-- navigation -->
 

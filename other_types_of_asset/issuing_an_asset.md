@@ -62,7 +62,7 @@ A wallet unaware of Open Assets can accidentally destroy an asset by spending it
 Console.WriteLine(nico.ToColoredAddress());
 ```
 
-**Exercise** Issue twelve coins instead of ten. Which output script changes?
+> **Exercise** Issue twelve coins instead of ten. Which output script changes?
 
 <!-- navigation -->
 

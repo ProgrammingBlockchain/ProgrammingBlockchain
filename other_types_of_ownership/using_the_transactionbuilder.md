@@ -80,9 +80,9 @@ Now verify the signatures against the example coins. We invented the funding tra
 Console.WriteLine(builder.Verify(tx)); // True
 ```  
 
-The nice thing about this model is that it works the same way for **P2SH, P2WSH, P2SH(P2WSH)**, and **P2SH(P2WPKH)** except you need to create **ScriptCoin**.
+The nice thing about this model is that it works the same way for **P2SH, P2WSH, P2SH(P2WSH)**, and **P2SH(P2WPKH)** except you need to create `ScriptCoin`.
 
-![Combining a coin with the redeem script to form a ScriptCoin](../assets/ScriptCoinFromCoin.png)
+![Combining a coin with the redeem script to form a ScriptCoin](../assets/ScriptCoinParts.svg)
 
 ```cs
 init = Network.Main.CreateTransaction();

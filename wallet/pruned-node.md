@@ -16,7 +16,7 @@ The whole data directory will be larger. The chain state, indexes and wallet fil
 
 Imagine restoring a wallet that first received a payment five years ago. Your pruned node may know that the output is still unspent but no longer have the block you need to reconstruct the wallet’s history. A rescan that needs those blocks can require downloading them again.
 
-**Exercise** Which would you choose for a new shop that only needs to watch future invoices? What changes if you’re building a block explorer that serves every transaction since the genesis block?
+> **Exercise** Which would you choose for a new shop that only needs to watch future invoices? What changes if you’re building a block explorer that serves every transaction since the genesis block?
 
 <!-- navigation -->
 

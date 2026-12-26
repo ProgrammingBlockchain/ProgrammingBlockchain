@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="362" viewBox="0 0 720 362">
+  <title>The second child of the second child</title>
+  <desc>From the root follow child 1, then child 1 again. The path is 1/1.</desc>
+  <rect width="720" height="362" rx="14" fill="#f4f7f9"/>
+  <g stroke="#a7bac7" stroke-width="4" fill="none">
+    <path d="M96 145V111H624V145M220 145V111M500 145V111M100 271V235H340V271"/>
+    <path d="M360 75V111H220V145M220 201V271" stroke="#096466" stroke-width="6"/>
+  </g>
+  <rect x="275" y="19" width="170" height="56" rx="10" fill="#122e45"/>
+  <g fill="#fff" stroke="#a7bac7" stroke-width="2">
+    <rect x="46" y="145" width="100" height="56" rx="10"/>
+    <rect x="572" y="145" width="100" height="56" rx="10"/>
+    <rect x="450" y="145" width="100" height="56" rx="10"/>
+    <rect x="310" y="145" width="100" height="56" rx="10"/>
+    <rect x="45" y="271" width="110" height="56" rx="10"/>
+    <rect x="285" y="271" width="110" height="56" rx="10"/>
+  </g>
+  <rect x="170" y="145" width="100" height="56" rx="10" fill="#096466"/>
+  <rect x="165" y="271" width="110" height="56" rx="10" fill="#096466"/>
+  <g font-family="Arial, sans-serif" font-size="26" font-weight="bold" text-anchor="middle" fill="#132c42">
+    <text x="360" y="56" fill="#fff">Root</text>
+    <text x="96" y="182">0</text>
+    <text x="220" y="182" fill="#fff">1</text>
+    <text x="360" y="182">2</text>
+    <text x="500" y="182">3</text>
+    <text x="622" y="182">4</text>
+    <text x="100" y="308">1/0</text>
+    <text x="220" y="308" fill="#fff">1/1</text>
+    <text x="340" y="308">1/2</text>
+  </g>
+</svg>

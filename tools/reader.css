@@ -1,124 +1,350 @@
-/* A single self-contained book, readable on screen and on paper. */
+/* The HTML book travels as a single file, including its type and color rules. */
 :root {
-  --ink: #172638;
-  --link: #145d68;
-  --gold: #a6660d;
+  --ink: #152b40;
+  --muted: #485f71;
+  --link: #006b6b;
+  --accent: #985009;
   --paper: #fff;
-  --rail: 18rem;
+  --tint: #f3f6f8;
+  --edge: #d8e2e8;
+  --selected: #d9eeec;
+  --key: #7235a0;
+  --function: #175797;
+  --string: #11664d;
+  --rail: 19rem;
+  --bar: 4rem;
   --sans: "Segoe UI", system-ui, sans-serif;
+  --serif: Georgia, "Times New Roman", serif;
+  --mono: Consolas, "Liberation Mono", monospace;
+  font: 100%/1.7 var(--serif);
   color: var(--ink);
   background: var(--paper);
-  font: 100%/1.65 Georgia, serif;
   overflow-wrap: anywhere;
+}
+
+@media screen {
+  :root.dark {
+    color-scheme: dark;
+    --ink: #e7eff5;
+    --muted: #b2c6d6;
+    --link: #7adfd4;
+    --accent: #ffbf64;
+    --paper: #101d2c;
+    --tint: #192b3c;
+    --edge: #344b60;
+    --selected: #1b434b;
+    --key: #d6adff;
+    --function: #8ecbff;
+    --string: #98dfb3;
+  }
 }
 
 body {
   margin: 0;
-  padding: 3rem clamp(1rem, 5vw, 5rem) 6rem;
-  font-size: 1.125rem;
+  padding: 2.5rem clamp(1.1rem, 5vw, 5rem) 6rem;
+  font-size: 1.15rem;
+  counter-reset: chapter;
 }
-
-body > * { max-width: 43rem; margin-inline: auto; }
-header#title-block-header { display: none; }
-a { color: var(--link); text-underline-offset: .17em; }
-a:hover, a:focus-visible { color: var(--gold); }
-h1, h2, h3, h4, th, nav { font-family: var(--sans); }
-h1, h2, h3, h4 { line-height: 1.2; text-wrap: balance; scroll-margin: 2rem; }
-h1 { margin-top: 2.5em; padding-top: .55em; font-size: 2.3em; letter-spacing: -.035em; border-top: 4px solid var(--gold); }
-h2 { margin-top: 2.5em; font-size: 1.65em; letter-spacing: -.025em; }
-h3 { margin-top: 2em; font-size: 1.2em; }
-#cover { margin-top: 0; text-align: center; font-size: 2.65em; }
-#cover + p { color: var(--gold); font: 650 .82rem var(--sans); text-transform: uppercase; letter-spacing: .15em; }
-#cover + p em { font-style: normal; }
-#cover ~ p:not(#foreword ~ p) { text-align: center; }
-#cover ~ p:has(+ nav) { font: .86rem var(--sans); color: #47576b; }
-img[alt="Bitcoin"] { width: 9rem; }
-body > button { display: none; }
+body > section, nav { max-width: 44rem; margin-inline: auto; }
+#title-block-header { display: none; }
+a { color: var(--link); text-underline-offset: .17em; text-decoration-thickness: .065em; }
+a:hover { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+section, pre span[id] { scroll-margin-top: 2rem; }
+h1, h2, h3, h4 {
+  font-family: var(--sans);
+  line-height: 1.2;
+  margin: 1.8em 0 .6em;
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+h1 { font: bold 2.55em/1.1 var(--serif); letter-spacing: -.04em; }
+h2 { font-size: 1.7em; border-top: 1px solid var(--edge); padding-top: 1.1em; }
+h3 { font-size: 1.23em; }
+#foreword ~ section { counter-increment: chapter; }
+#foreword ~ section > h1::before {
+  content: "Chapter " counter(chapter, decimal-leading-zero);
+  display: block;
+  margin-bottom: .8em;
+  color: var(--accent);
+  font: bold .85rem var(--sans);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.level1 > h1 + p { font-size: 1.08em; line-height: 1.58; }
+p { margin: 1em 0; }
+ol, ul { padding-left: 1.4em; }
+li + li { margin-top: .4em; }
+li::marker { color: var(--accent); font-weight: bold; }
 img { max-width: 100%; height: auto; }
 p > img:only-child { display: block; margin: 1.65em auto; }
-blockquote { border-left: .22rem solid #d7b471; padding-left: 1.1rem; color: #47576b; }
-li + li { margin-top: .35em; }
-body > ul, body > ol { box-sizing: border-box; padding-left: 1.4em; }
-table { border-collapse: collapse; width: 100%; font-size: .93em; }
-th, td { padding: .55em; border-bottom: 1px solid #cad3dc; text-align: left; vertical-align: top; }
-th { font-size: .89em; background: #f1f5f8; }
-code { font: .87em/1.55 Consolas, "Liberation Mono", monospace; }
-code span.co { color: #406579; }
-p code, li code, td code { background: #eff3f6; border-radius: .2em; padding: .09em .22em; }
-pre { background: #f3f6f9; padding: 1em; border-radius: .4rem; }
+section:not(#cover) img {
+  background: #fff;
+  box-sizing: border-box;
+  padding: .5rem;
+  border: 1px solid var(--edge);
+  border-radius: .5rem;
+}
+section:not(#cover) img[src^="data:image/svg"] { border: none; padding: 0; }
+blockquote { margin: 1.5em 0; border-left: .2em solid var(--edge); padding-left: 1.2em; color: var(--muted); }
+blockquote:has(p > strong:first-child) {
+  color: var(--ink);
+  background: var(--tint);
+  padding: 1em 1.2em;
+  border-color: var(--link);
+  border-radius: 0 .4em .4em 0;
+}
+blockquote:has(p > strong:first-child) p { margin: 0; }
+blockquote p > strong:first-child {
+  display: block;
+  color: var(--link);
+  font: bold .8em var(--sans);
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  margin-bottom: .4em;
+}
+table { border-collapse: collapse; width: 100%; margin: 1.5em 0; font-size: .92em; overflow-wrap: normal; }
+th, td { padding: .55em .7em; border-bottom: 1px solid var(--edge); text-align: left; vertical-align: top; }
+th { font: 650 .95em var(--sans); background: var(--tint); }
+
+/* Keep the edition, title and art together. The credits stay selectable. */
+#cover { display: flex; flex-direction: column; text-align: center; }
+#cover h1, #cover h1 + p, #cover p:has(img) {
+  margin: 0;
+  color: #fffaf0;
+  background: #0b1e32;
+  print-color-adjust: exact;
+}
+#cover h1 { font-size: clamp(2rem, 5.1vw, 3.65rem); padding: .25em 5% .35em; }
+#cover h1 + p {
+  order: -1;
+  padding-top: 2.3rem;
+  color: #ffc36c;
+  font: 650 .8rem var(--sans);
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  border-radius: .75rem .75rem 0 0;
+}
+#cover em { font-style: normal; }
+#cover p:has(img) { border-radius: 0 0 .75rem .75rem; overflow: hidden; margin-bottom: 1.45rem; }
+#cover img:only-child { margin: 0; width: 100%; mask-image: linear-gradient(transparent, black 16%); }
+#cover p { margin: .3rem 0; font: 1rem/1.5 var(--sans); color: var(--muted); }
+#cover strong { color: var(--ink); }
+#cover p:last-child { font-size: .87rem; margin-top: .95rem; }
+
+/* Pandoc emits a span per code line. Allow wraps even inside a long literal. */
+code { font: .86em/1.55 var(--mono); }
+:not(pre) > code { color: var(--link); background: var(--tint); padding: .08em .24em; border-radius: .22em; }
+code span.kw, code span.dt, code span.cf { color: var(--key); font-weight: 600; }
+code span.ex, code span.fu, code span.bu { color: var(--function); }
+code span.op, code span.ot { color: var(--ink); }
+code span.co { color: var(--muted); }
+code span.dv, code span.fl, code span.at { color: var(--accent); }
+code span.st, code span.ch { color: var(--string); }
+pre {
+  padding: 1em;
+  background: var(--tint);
+  border: 1px solid var(--edge);
+  border-radius: .5rem;
+  font-size: .97em;
+  line-height: 1.35;
+  tab-size: 4;
+}
 pre, pre.sourceCode, pre > code.sourceCode { white-space: pre-wrap; overflow-wrap: anywhere; }
 pre > code.sourceCode > span { display: inline; padding: 0; text-indent: 0; }
-div.sourceCode { margin: 1.25em auto; }
-nav { font-size: .9rem; }
-nav h2 { margin: 0 0 1.25rem; font-size: .85rem; letter-spacing: .1em; text-transform: uppercase; }
-nav ul { list-style: none; padding: 0; }
-nav > ul > li { font-weight: 650; margin: .9em 0; }
-nav ul ul { font-weight: 400; padding-left: 1em; }
-nav a { display: block; text-decoration: none; line-height: 1.4; padding-block: .14em; }
+div.sourceCode { position: relative; margin: 1.35em auto; overflow: visible; }
+
+nav { font: .9rem/1.4 var(--sans); counter-reset: item; }
+nav h2 { margin: 0 0 1rem; border: 0; padding: 0; }
+nav ul { list-style: none; padding: 0; margin: 0; }
+nav li { margin: 0; }
+nav > ul > li { font-weight: 650; }
+nav > ul > li:nth-child(n+3) { margin-top: .95em; counter-increment: item; }
+nav > ul > li:nth-child(n+3) > a { padding-left: 2.75em; }
+nav > ul > li:nth-child(n+3) > a::before {
+  content: counter(item, decimal-leading-zero);
+  position: absolute;
+  left: .85em;
+  color: var(--accent);
+  font: 600 .95em/1.5 var(--mono);
+}
+nav a {
+  position: relative;
+  display: block;
+  color: var(--ink);
+  padding: .45em .8em;
+  border-radius: .4em;
+  text-decoration: none;
+}
+nav ul ul a { padding-left: 2.75em; color: var(--muted); font-weight: 400; }
+nav a:hover { color: var(--link); text-decoration: underline; }
+nav a[aria-current] { color: var(--link); background: var(--selected); font-weight: 650; }
+
+@media screen {
+  button {
+    display: grid;
+    place-items: center;
+    color: var(--muted);
+    cursor: pointer;
+    border: 0;
+    border-radius: .4rem;
+    padding: .65rem;
+    background: transparent;
+    font: 600 1rem var(--sans);
+  }
+  button:hover { background: var(--selected); color: var(--link); }
+  button svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .reader-bar:not([hidden]) {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    width: var(--rail);
+    height: var(--bar);
+    padding: 0 .95rem 0 1.65rem;
+    background: var(--tint);
+    border: 1px solid var(--edge);
+    border-width: 0 1px 1px 0;
+    box-sizing: border-box;
+    font: .88rem var(--sans);
+    text-transform: uppercase;
+    letter-spacing: .1em;
+  }
+  .reader-bar::after {
+    content: "";
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: var(--rail);
+    height: 3px;
+    background: #e89225;
+    transform-origin: left;
+    transform: scaleX(var(--progress, 0));
+  }
+  #menu, #theme[aria-checked=true] path:first-child, #theme[aria-checked=false] g { display: none; }
+  .reader-bar:not([hidden]) ~ nav h2 { display: none; }
+  nav {
+    box-sizing: border-box;
+    background: var(--tint);
+    padding: 1rem .9rem 2rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--edge) transparent;
+  }
+  /* Only the first lines need to make room for the copy button. */
+  div.sourceCode:has(.copy) pre::before { content: ""; float: right; width: 1.9rem; height: 1.85rem; }
+  pre span.fu { display: inline-block; max-width: 100%; }
+  .copy { position: absolute; right: .2rem; top: .2rem; }
+  #notice:not(:empty) {
+    position: fixed;
+    bottom: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: .6rem 1.1rem;
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: .4rem;
+    font: 600 .88rem var(--sans);
+    pointer-events: none;
+  }
+}
 
 @media screen and (min-width: 64rem) {
   body { margin-left: var(--rail); }
-  nav#TOC {
-    position: fixed; inset: 0 auto 0 0; box-sizing: border-box;
-    width: var(--rail); padding: 2rem 1.55rem; overflow: auto;
-    background: var(--ink); color: #f5ca79;
+  nav {
+    position: fixed;
+    inset: 0 auto 0 0;
+    border-right: 1px solid var(--edge);
+    width: var(--rail);
   }
-  nav a { color: white; }
-  nav ul ul a { color: #d2dce6; }
-  nav a:hover, nav a:focus-visible { color: #f5ca79; text-decoration: underline; }
+  .reader-bar:not([hidden]) ~ nav { top: var(--bar); }
 }
 
 @media screen and (max-width: 63.99rem) {
-  body { padding-top: 0; font-size: 1.05rem; }
-  nav#TOC { background: var(--paper); padding: 1rem; max-height: 45vh; overflow: auto; }
-  body > button {
-    display: flex; justify-content: space-between; align-items: center;
-    position: sticky; top: 0; z-index: 2; width: 100%; height: 3rem; border: 0;
-    background: var(--ink); color: white; padding-inline: 1rem; cursor: pointer;
-    font: 600 .94rem var(--sans);
+  :root { --bar: 3.35rem; }
+  body { padding-top: 1.2rem; font-size: 1.07rem; }
+  .reader-bar:not([hidden]) { width: 100%; padding: 0 .6rem; border-right: none; }
+  .reader-bar::after { left: 0; top: calc(var(--bar) - 3px); }
+  .reader-bar strong { display: none; }
+  #menu { display: flex; gap: .75rem; min-width: 0; color: var(--ink); }
+  #menu span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #menu svg { flex: none; color: var(--link); }
+  #menu[aria-expanded=true] path:first-child, #menu[aria-expanded=false] path:last-child { display: none; }
+  .reader-bar:not([hidden]) ~ #cover { margin-top: var(--bar); }
+  .reader-bar:not([hidden]) ~ nav { display: none; }
+  .reader-bar:not([hidden]) ~ nav.expanded {
+    display: block;
+    position: fixed;
+    inset: var(--bar) 0 0;
+    max-width: none;
+    z-index: 1;
   }
-  button::after { content: "☰"; color: #f5ca79; }
-  button[aria-expanded=true]::after { content: "×"; font-size: 1.5rem; }
-  button ~ #TOC { display: none; }
-  button ~ #TOC.expanded {
-    display: block; position: fixed; inset: 3rem 0 auto; z-index: 1;
-    max-height: calc(90vh - 5rem); box-shadow: 0 8px 12px #17263824;
-  }
-  button ~ #TOC h2 { display: none; }
-  nav a { padding-block: .45em; }
-  h1, h2, h3, h4 { scroll-margin-top: 4rem; }
-  #cover { font-size: 2em; }
-  h1 { font-size: 1.9em; }
-  th, td { padding: .35em; }
-  pre { font-size: .92em; }
+  body:has(nav.expanded) { overflow: hidden; }
+  nav a { padding-block: .75em; }
+  section, pre span[id] { scroll-margin-top: calc(var(--bar) + 1rem); }
+  h1 { font-size: 2.05em; }
+  h2 { font-size: 1.55em; }
+  #cover h1 { font-size: clamp(1.7rem, 7.4vw, 3.5rem); }
+  #cover h1 + p { padding-top: 1.55rem; font-size: .72rem; }
+  #cover p { font-size: .94rem; text-wrap: balance; }
+  table { font-size: .86em; }
+  th, td { padding: .38em; }
+  pre { font-size: .94em; padding: .85em; }
+  pre span.op::before { content: "\200b"; }
 }
 
 @page {
   size: A4;
   margin: 19mm 18mm;
-  @bottom-center { content: counter(page); font: 9pt var(--sans); color: #536375; }
+  @top-left { content: "Programming the Blockchain in C#"; font: 9pt var(--sans); color: #485f71; }
+  @top-right { content: "Community Edition"; font: 9pt var(--sans); color: #485f71; }
+  @bottom-center { content: counter(page); font: 9pt var(--sans); color: #485f71; }
+}
+
+@page :first {
+  @top-left { content: none; }
+  @top-right { content: none; }
+  @bottom-center { content: none; }
 }
 
 @media print {
   body { padding: 0; font-size: 11pt; line-height: 1.45; }
-  body > * { max-width: none; }
-  h1 { break-before: page; margin-top: 0; }
-  #cover { break-before: auto; margin-top: 20mm; padding-top: 13mm; font-size: 32pt; }
-  #cover + p { margin-bottom: 12mm; }
-  img[alt="Bitcoin"] { width: 43mm; margin-bottom: 14mm; }
-  nav { break-before: page; }
+  body > section, nav { max-width: none; }
+  .reader-bar, #notice, .copy { display: none; }
+  .level1, nav { break-before: page; }
+  #cover { break-before: auto; padding-top: 20mm; }
+  #cover h1 { font-size: 36pt; padding: 5mm 5% 10mm; box-shadow: 0 1px #0b1e32, 0 -1px #0b1e32; }
+  #cover h1 + p { padding-top: 19mm; }
+  #cover p:has(img) { margin-bottom: 14mm; }
+  #cover p { font-size: 12pt; margin: 2mm auto; }
+  #cover p:last-child { margin-top: 12mm; }
   h1, h2, h3, h4 { break-after: avoid; }
-  h2 { margin-top: 1.35em; }
+  h1 { margin-top: 0; }
+  h2 { margin-top: 1.25em; padding-top: .7em; }
   h3 { margin-top: 1em; }
-  pre, img, tr, blockquote, .sourceCode { break-inside: avoid; }
+  pre, img, tr, blockquote, div.sourceCode { break-inside: avoid; }
   p, li { widows: 2; orphans: 2; }
-  #wallet-web-api { break-before: page; margin-top: 0; }
   pre { font-size: 10.5pt; }
   pre, pre.sourceCode, div.sourceCode { overflow: visible !important; }
   img { max-height: 105mm; object-fit: contain; }
-  nav { columns: 2; column-gap: 2em; font-size: 10pt; }
-  nav h2 { column-span: all; }
+  nav { columns: 2; column-gap: 2.2em; font-size: 10pt; }
+  nav h2 { column-span: all; font: bold 24pt var(--serif); }
   nav li { break-inside: avoid; }
-  nav > ul { margin: 0; }
+  nav a { padding: .19em 0; }
+  nav a[aria-current] { background: none; color: inherit; font-weight: inherit; }
+  nav > ul > li:nth-child(n+3) > a::before { left: 0; }
+  nav > ul > li:nth-child(n+3) > a, nav ul ul a { padding-left: 2em; }
   a { color: inherit; }
 }

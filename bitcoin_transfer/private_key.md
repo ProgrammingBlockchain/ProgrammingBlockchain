@@ -2,7 +2,7 @@
 
 How does one wallet hand a private key to another? One format you’ll encounter in older wallets is **Wallet Import Format** (WIF). NBitcoin calls this representation a `BitcoinSecret`.
 
-![A private key encoded as a BitcoinSecret](../assets/BitcoinSecret.png)
+![WIF encodes the network prefix, private key and optional compression marker with Base58Check](../assets/WalletImport.svg)
 
 WIF uses Base58Check to encode the key, a network prefix and, for compressed public keys, a marker. Anyone who can read the string can use the key. Keep it out of logs, screenshots and source control.
 
@@ -34,7 +34,7 @@ Console.WriteLine(parsed.ScriptPubKey.GetDestinationPublicKeys().Length); // 0
 
 The address gives us the **hash** of the public key. The full public key only appears in the usual P2PKH spend when the owner supplies it alongside the signature. This is why you can give out an address while keeping the WIF secret.
 
-**Exercise** Make a second `Key` and compare its public key hash with the destination above. Which key could you use to spend an output paying to `address`? We’ll try this with practice coins in [Spend your coin](spend_your_coin.md).
+> **Exercise** Make a second `Key` and compare its public key hash with the destination above. Which key could you use to spend an output paying to `address`? We’ll try this with practice coins in [Spend your coin](spend_your_coin.md).
 
 <!-- navigation -->
 
